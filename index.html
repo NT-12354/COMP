@@ -1,836 +1,1160 @@
+# VIBEOFF: AI Vibecoding Competition Website
+
+This is a single `index.html` file with no build step and no dependencies. Save it and open it in a browser.
+
+```html
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AETHER // 2025 — The AI Vibecoding Championship</title>
-    
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;500;700&family=Space+Grotesk:wght@300;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- GSAP for Awwwards-level Animations -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIBEOFF — The AI Vibecoding Championship</title>
+<meta name="description" content="48 hours. One prompt at a time. The world's most vibe-driven AI coding competition.">
+<meta name="theme-color" content="#06050b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%23ff2d95'/><circle cx='50' cy='50' r='22' fill='%2306050b'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        syne: ['Syne', 'sans-serif'],
-                        space: ['Space Grotesk', 'sans-serif'],
-                        serif: ['Instrument Serif', 'serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        vibe: {
-                            bg: '#030305',
-                            primary: 'hsl(var(--hue), 100%, 65%)',
-                            secondary: 'hsl(calc(var(--hue) + 60), 100%, 60%)',
-                            accent: 'hsl(calc(var(--hue) - 60), 100%, 55%)',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+<style>
+/* ============ THEME (animatable colour variables) ============ */
+@property --a{syntax:'<color>';inherits:true;initial-value:#ff2d95}
+@property --b{syntax:'<color>';inherits:true;initial-value:#7c3aed}
+@property --c{syntax:'<color>';inherits:true;initial-value:#00e5ff}
+:root{
+  --a:#ff2d95;--b:#7c3aed;--c:#00e5ff;
+  --bg:#06050b;--fg:#f4f2ff;--mut:rgba(244,242,255,.6);
+  --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.28);
+  --display:'Syne',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.1,1);
+  transition:--a 1s ease,--b 1s ease,--c 1s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.lock{overflow:hidden}
+body{background:var(--bg);color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
+button{cursor:pointer}
+::selection{background:var(--a);color:#000}
+html.has-cursor,html.has-cursor *{cursor:none!important}
 
-    <style>
-        :root {
-            --hue: 265; /* Default Electric Purple */
-            --vibe-speed: 1;
-        }
+/* ============ GLOBAL LAYERS ============ */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:-2;background:var(--bg)}
+.grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:90;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-5%,-2%)}80%{transform:translate(4%,4%)}100%{transform:translate(0,0)}}
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:80}
+.progress i{display:block;height:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--a),var(--b),var(--c))}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
 
-        * {
-            cursor: none !important;
-            box-sizing: border-box;
-        }
+/* cursor */
+.cursor-dot,.cursor-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99;opacity:0;transition:opacity .3s}
+.has-cursor .cursor-dot,.has-cursor .cursor-ring{opacity:1}
+.cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;mix-blend-mode:difference}
+.cursor-ring{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:1.5px solid #fff;mix-blend-mode:difference;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .3s,opacity .3s}
+.cursor-ring.hov{width:84px;height:84px;margin:-42px 0 0 -42px;background:#fff}
+.cursor-ring.down{width:30px;height:30px;margin:-15px 0 0 -15px}
 
-        body {
-            background-color: #030305;
-            color: #ffffff;
-            overflow-x: hidden;
-            selection-background-color: hsl(var(--hue), 100%, 65%);
-            selection-color: #000;
-        }
+/* ============ LOADER ============ */
+#loader{position:fixed;inset:0;z-index:200;display:flex}
+#loader .strips{position:absolute;inset:0;display:flex}
+#loader .strips i{flex:1 0 20.2%;background:#06050b;transition:transform 1s var(--ease);transition-delay:calc(var(--i)*80ms);border-right:1px solid rgba(255,255,255,.03)}
+#loader.out .strips i{transform:translateY(-101%)}
+.ld-inner{position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:6vh 6vw;transition:opacity .5s,transform .8s var(--ease)}
+#loader.out .ld-inner{opacity:0;transform:translateY(-30px)}
+#ldlog{font:400 .85rem/1.9 var(--mono);color:var(--mut);white-space:pre-wrap;min-height:10em}
+#ldlog b{color:var(--c);font-weight:500}
+.ld-num{font:800 clamp(6rem,26vw,22rem)/.8 var(--display);letter-spacing:-.05em;align-self:flex-end;background:linear-gradient(90deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-num small{font-size:.25em;letter-spacing:0}
+.ld-bar{position:absolute;left:0;bottom:0;height:4px;width:0;background:linear-gradient(90deg,var(--a),var(--c))}
 
-        /* Film Grain Overlay */
-        .noise {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none;
-            z-index: 9998;
-            opacity: 0.04;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        }
+/* ============ NAV ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:70;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 4vw;transition:transform .6s var(--ease),background .4s,backdrop-filter .4s}
+.nav.solid{background:rgba(6,5,11,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav.hide{transform:translateY(-110%)}
+.logo{display:flex;align-items:center;gap:.6rem;font:800 1.35rem var(--display);letter-spacing:-.02em}
+.logo b{font-weight:800;color:transparent;-webkit-text-stroke:1.2px var(--fg)}
+.logo-mark{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--a),var(--b),var(--c),var(--a));animation:spin 4s linear infinite;position:relative}
+.logo-mark::after{content:'';position:absolute;inset:6px;background:var(--bg);border-radius:50%}
+@keyframes spin{to{transform:rotate(1turn)}}
+.links{display:flex;gap:2rem;font-size:.9rem;color:var(--mut)}
+.links a{position:relative;padding:.3rem 0;transition:color .3s}
+.links a::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--a);transform:scaleX(0);transform-origin:100% 50%;transition:transform .5s var(--ease)}
+.links a:hover{color:var(--fg)}
+.links a:hover::after{transform:scaleX(1);transform-origin:0 50%}
+.nav-r{display:flex;align-items:center;gap:1.2rem}
+.vibes{display:flex;align-items:center;gap:.5rem;padding:.4rem .7rem;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.03)}
+.vibes span{font:500 .62rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-right:.2rem}
+.vibe{width:18px;height:18px;border-radius:50%;position:relative;transition:transform .4s var(--ease)}
+.vibe:hover{transform:scale(1.35)}
+.vibe::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--fg);opacity:0;transform:scale(.6);transition:.4s var(--ease)}
+.vibe.on::after{opacity:1;transform:none}
+.pulse{position:fixed;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;pointer-events:none;z-index:60;animation:pulse 1.2s var(--ease) forwards}
+@keyframes pulse{to{transform:scale(160);opacity:0;border-width:.3px}}
 
-        /* Custom Cursor */
-        #cursor-dot, #cursor-ring {
-            position: fixed;
-            top: 0; left: 0;
-            pointer-events: none;
-            z-index: 9999;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-        }
-        #cursor-dot {
-            width: 8px; height: 8px;
-            background: hsl(var(--hue), 100%, 65%);
-            box-shadow: 0 0 15px hsl(var(--hue), 100%, 65%);
-        }
-        #cursor-ring {
-            width: 40px; height: 40px;
-            border: 1px solid hsla(var(--hue), 100%, 65%, 0.5);
-            transition: width 0.2s, height 0.2s, background-color 0.2s;
-            backdrop-filter: invert(10%);
-        }
-        body.hovering #cursor-ring {
-            width: 70px; height: 70px;
-            background-color: hsla(var(--hue), 100%, 65%, 0.15);
-            border-color: hsl(var(--hue), 100%, 65%);
-        }
+/* ============ BUTTONS ============ */
+.btn{position:relative;display:inline-flex;align-items:center;gap:.7em;padding:1.05em 1.9em;border-radius:99px;font-weight:700;font-size:.95rem;background:var(--fg);color:#08060f;overflow:hidden;isolation:isolate;transition:color .4s,transform .3s var(--ease),box-shadow .4s;will-change:transform}
+.btn::before{content:'';position:absolute;inset:-1px;z-index:-1;background:linear-gradient(90deg,var(--a),var(--c));transform:translateY(102%);border-radius:50% 50% 0 0;transition:transform .55s var(--ease),border-radius .55s var(--ease)}
+.btn:hover::before{transform:none;border-radius:0}
+.btn:hover{box-shadow:0 10px 50px -10px var(--a)}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2)}
+.btn.ghost:hover{color:#08060f;box-shadow:inset 0 0 0 1px transparent}
+.btn.sm{padding:.7em 1.3em;font-size:.82rem}
+.btn .arr{transition:transform .4s var(--ease)}
+.btn:hover .arr{transform:translateX(5px)}
 
-        /* Glowing & Glass Utilities */
-        .glass {
-            background: rgba(15, 15, 25, 0.4);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        
-        .glow-text {
-            text-shadow: 0 0 40px hsla(var(--hue), 100%, 65%, 0.6);
-        }
+/* ============ LAYOUT HELPERS ============ */
+section{position:relative}
+.wrap{max-width:1300px;margin:0 auto;padding:0 5vw}
+.pad{padding:14vh 0}
+.eyebrow{display:inline-flex;align-items:center;gap:.8rem;font:500 .74rem var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--a)}
+.eyebrow::before{content:'';width:34px;height:1px;background:currentColor}
+.h2{font:800 clamp(2.4rem,6.6vw,5.8rem)/.95 var(--display);letter-spacing:-.035em;margin:1.2rem 0 1.5rem}
+.h2 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:56ch;color:var(--mut);font-size:1.1rem}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:26px}
 
-        .gradient-text {
-            background: linear-gradient(135deg, #fff 0%, hsl(var(--hue), 100%, 75%) 50%, hsl(calc(var(--hue) + 60), 100%, 65%) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+/* reveals */
+.rv{opacity:0;transform:translateY(46px);transition:opacity 1s var(--ease) var(--d,0s),transform 1.1s var(--ease) var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.mask{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
+.mask>span{display:block;transform:translateY(108%) rotate(3deg);transform-origin:0 100%;transition:transform 1.2s var(--ease) var(--d,0s)}
+.in .mask>span,.mask.in>span{transform:none}
 
-        /* 3D Tilt Card Effect */
-        .tilt-card {
-            transform-style: preserve-3d;
-            perspective: 1000px;
-            transition: border-color 0.3s ease;
-        }
-        .tilt-card:hover {
-            border-color: hsla(var(--hue), 100%, 65%, 0.5);
-        }
-        .tilt-card-content {
-            transform: translateZ(30px);
-        }
+/* ============ HERO ============ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:15vh 5vw 6vh;max-width:1500px;margin:0 auto}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:.7rem;padding:.5rem 1rem;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.04);backdrop-filter:blur(10px);font:500 .72rem var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.mega{font:800 clamp(4.2rem,18.5vw,17rem)/.8 var(--display);letter-spacing:-.06em;margin:3vh 0 5vh;user-select:none}
+.mega .line{display:flex;padding:.04em 0}
+.mega .line.l2{padding-left:clamp(1rem,9vw,9rem)}
+.ch{display:block;opacity:0}
+.ready .ch{animation:rise 1.3s var(--ease) both;animation-delay:calc(var(--i)*80ms + 150ms)}
+@keyframes rise{from{opacity:0;transform:translateY(70%) rotate(10deg) scale(.9);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+.chi{display:block;will-change:transform}
+.l1 .chi{color:var(--fg);text-shadow:0 0 calc(var(--p,0)*60px) var(--a)}
+.l2 .chi{-webkit-text-stroke:2px var(--fg);color:color-mix(in srgb,var(--a) calc(var(--p,0)*100%),transparent)}
+.hero-mid{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:end}
+.sub{font-size:clamp(1.05rem,1.6vw,1.35rem);max-width:34ch;color:var(--mut)}
+.sub b{color:var(--fg);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2rem}
+.prompt{padding:1.3rem 1.5rem;font:400 .95rem/1.6 var(--mono);min-height:7.2rem;position:relative;overflow:hidden}
+.prompt::after{content:'';position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--a),var(--c),transparent);animation:scan 3s linear infinite}
+@keyframes scan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.prompt .lbl{display:block;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--c);margin-bottom:.5rem}
+.caret{display:inline-block;width:.55em;height:1.1em;background:var(--a);vertical-align:-.2em;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-top:7vh;flex-wrap:wrap}
+.cd{display:flex;gap:.8rem;align-items:flex-end}
+.cd-c{min-width:78px;padding:.8rem .9rem .6rem;text-align:center;overflow:hidden}
+.cd-c b{display:block;font:700 2.1rem/1 var(--display);font-variant-numeric:tabular-nums}
+.cd-c b.tick{animation:tick .5s var(--ease)}
+@keyframes tick{from{transform:translateY(-70%);opacity:0}to{transform:none;opacity:1}}
+.cd-c small{font:500 .6rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.cd-l{font:500 .7rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);writing-mode:vertical-rl;transform:rotate(180deg)}
+.scroll-hint{display:flex;align-items:center;gap:.8rem;font:500 .7rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.scroll-hint i{width:1px;height:46px;background:linear-gradient(var(--fg),transparent);animation:drip 2s var(--ease) infinite;transform-origin:top}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
-        /* Marquee Animation */
-        @keyframes marquee {
-            0% { transform: translateX(0%); }
-            100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-            display: flex;
-            width: 200%;
-            animation: marquee calc(20s / var(--vibe-speed)) linear infinite;
-        }
+/* ============ MARQUEE ============ */
+.mq-wrap{padding:6vh 0;overflow:hidden}
+.mq{border-block:1px solid var(--line);background:rgba(6,5,11,.45);backdrop-filter:blur(6px);overflow:hidden;white-space:nowrap}
+.mq+.mq{margin-top:-1px}
+.mq-t{display:flex;width:max-content;will-change:transform}
+.mq-g{display:flex;align-items:center}
+.mq span{font:800 clamp(2rem,6vw,5rem)/1 var(--display);letter-spacing:-.03em;padding:1.2rem 1.6rem;text-transform:uppercase}
+.mq span.o{color:transparent;-webkit-text-stroke:1.2px var(--line2)}
+.mq span.s{color:var(--a);font-size:.6em;padding:0}
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #030305; }
-        ::-webkit-scrollbar-thumb { background: hsl(var(--hue), 60%, 40%); border-radius: 3px; }
+/* ============ MANIFESTO ============ */
+.manifesto{font:700 clamp(1.8rem,4.6vw,4rem)/1.12 var(--display);letter-spacing:-.03em;max-width:21em}
+.w{opacity:.12;transition:opacity .2s linear}
+.w.hl{background:linear-gradient(90deg,var(--a),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:12vh;background:var(--line);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.stat{background:rgba(6,5,11,.7);padding:2.2rem 1.8rem;backdrop-filter:blur(10px);transition:background .5s}
+.stat:hover{background:rgba(255,255,255,.05)}
+.stat b{display:block;font:800 clamp(2.4rem,5vw,4.4rem)/1 var(--display);letter-spacing:-.04em;background:linear-gradient(120deg,var(--fg),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font:500 .72rem var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
 
-        /* Range Slider Styling */
-        input[type=range] {
-            -webkit-appearance: none;
-            background: rgba(255,255,255,0.1);
-            height: 4px;
-            border-radius: 2px;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px; width: 16px;
-            border-radius: 50%;
-            background: hsl(var(--hue), 100%, 65%);
-            box-shadow: 0 0 10px hsl(var(--hue), 100%, 65%);
-        }
-    </style>
+/* ============ HORIZONTAL FLOW ============ */
+.hs{position:relative}
+.h-stick{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:4vh}
+.h-head{padding:0 5vw;padding-top:6vh}
+.h-head .h2{margin:1rem 0 0;font-size:clamp(2.2rem,5vw,4.4rem)}
+.h-track{display:flex;gap:2rem;padding:0 8vw 0 5vw;width:max-content;will-change:transform}
+.h-card{flex:0 0 min(80vw,500px);height:min(50vh,420px);padding:2rem;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:border-color .5s,transform .6s var(--ease)}
+.h-card::before{content:'';position:absolute;right:-25%;bottom:-45%;width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--k),transparent 65%);opacity:.2;filter:blur(30px);transition:.7s var(--ease)}
+.h-card:hover{border-color:var(--k);transform:translateY(-8px)}
+.h-card:hover::before{opacity:.55;transform:scale(1.25)}
+.h-card .num{font:800 clamp(4.5rem,10vw,8rem)/.8 var(--display);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--line2);transition:.5s}
+.h-card:hover .num{-webkit-text-stroke-color:var(--k)}
+.h-card .gl{position:absolute;top:1.6rem;right:1.8rem;font-size:2.2rem;color:var(--k);transition:transform .8s var(--ease)}
+.h-card:hover .gl{transform:rotate(180deg) scale(1.2)}
+.h-card h3{font:800 1.9rem/1 var(--display);letter-spacing:-.02em;margin-bottom:.7rem;position:relative}
+.h-card p{color:var(--mut);max-width:34ch;position:relative}
+.h-card.cta-card{justify-content:center;align-items:flex-start;gap:1.5rem;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02))}
+.h-card.cta-card h3{font-size:clamp(2.2rem,4vw,3.4rem)}
+.h-bar{margin:0 5vw;height:2px;background:var(--line);position:relative}
+.h-bar i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--a),var(--c))}
+
+/* ============ DEMO ============ */
+.demo{display:grid;grid-template-columns:1.1fr .9fr;gap:1.4rem;margin-top:4rem}
+.win{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:rgba(8,6,16,.78);backdrop-filter:blur(14px);box-shadow:0 40px 100px -40px var(--b)}
+.win-bar{display:flex;align-items:center;gap:.45rem;padding:.8rem 1rem;border-bottom:1px solid var(--line);font:400 .74rem var(--mono);color:var(--mut)}
+.win-bar i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18)}
+.win-bar i:nth-child(1){background:#ff5f57}.win-bar i:nth-child(2){background:#febc2e}.win-bar i:nth-child(3){background:#28c840}
+.win-bar span{margin-left:.8rem}
+.win-bar em{margin-left:auto;font-style:normal;display:flex;align-items:center;gap:.5rem;text-transform:uppercase;letter-spacing:.14em;font-size:.65rem}
+.win-bar em::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.win-bar em.live{color:#4ade80}.win-bar em.live::before{background:#4ade80;box-shadow:0 0 10px #4ade80}
+.win-bar em.gen{color:var(--a)}.win-bar em.gen::before{background:var(--a);animation:blink .6s steps(2) infinite}
+.pr-line{padding:1rem 1.2rem;border-bottom:1px dashed var(--line);font:400 .9rem var(--mono);color:var(--fg);min-height:3.4rem}
+.pr-line b{color:var(--c);margin-right:.6rem;font-weight:500}
+#dCode{padding:1.1rem 1.2rem;height:340px;overflow:hidden;font:400 .78rem/1.65 var(--mono);color:#cfcbe8;white-space:pre-wrap;word-break:break-all}
+#dCode .t{color:var(--a)}#dCode .s{color:var(--c)}#dCode .k{color:#c4b5fd}#dCode .n{color:#ffc857}
+.frame-wrap{position:relative;height:calc(100% - 42px);min-height:400px;background:#000}
+.frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.gen{position:absolute;inset:0;display:grid;place-items:center;background:#07060d;font:500 .72rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mut);opacity:0;pointer-events:none;transition:opacity .6s}
+.gen.on{opacity:1}
+.gen::before{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%);background-size:250% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{background-position:-150% 0}}
+.tabs{display:flex;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
+.tab{padding:.7rem 1.3rem;border-radius:99px;border:1px solid var(--line);font:500 .78rem var(--mono);color:var(--mut);transition:.4s var(--ease);position:relative;overflow:hidden}
+.tab:hover{color:var(--fg);border-color:var(--line2)}
+.tab.on{color:#08060f;background:var(--fg);border-color:var(--fg)}
+
+/* ============ PRIZES ============ */
+.prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem;margin-top:5rem;align-items:end}
+.pz-wrap:nth-child(2){order:-0;transform:translateY(-40px)}
+.pz-wrap:nth-child(1){order:0}
+.tilt{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s var(--ease);transform-style:preserve-3d;will-change:transform}
+.tilt.move{transition:transform .08s linear}
+.pz{padding:2.2rem;min-height:440px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.pz.gold{min-height:520px;border-color:color-mix(in srgb,var(--a) 60%,transparent);box-shadow:0 40px 120px -40px var(--a)}
+.pz::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.28),transparent 45%),conic-gradient(from 0deg at var(--mx) var(--my),var(--a),var(--c),var(--b),var(--a));mix-blend-mode:color-dodge;opacity:0;transition:opacity .5s;-webkit-mask:radial-gradient(circle at var(--mx) var(--my),#000,transparent 70%);mask:radial-gradient(circle at var(--mx) var(--my),#000,transparent 70%)}
+.tilt:hover .pz::after{opacity:.45}
+.pz .ord{font:800 7rem/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px var(--line2);transform:translateZ(40px)}
+.pz.gold .ord{-webkit-text-stroke-color:var(--a)}
+.pz .amt{font:800 clamp(2.6rem,4.4vw,4rem)/1 var(--display);letter-spacing:-.04em;background:linear-gradient(120deg,var(--fg),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateZ(60px)}
+.pz.gold .amt{background-image:linear-gradient(120deg,var(--fg),var(--a))}
+.pz ul{list-style:none;margin-top:1.2rem;display:grid;gap:.5rem;color:var(--mut);font-size:.95rem;transform:translateZ(30px)}
+.pz li::before{content:'✦';color:var(--a);margin-right:.7rem;font-size:.8em}
+.pz .tag{position:absolute;top:1.6rem;right:1.6rem;font:500 .64rem var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:.4rem .8rem;border-radius:99px;background:var(--a);color:#000}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:3.5rem}
+.chip{padding:.7rem 1.2rem;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:.9rem;transition:.4s var(--ease)}
+.chip:hover{border-color:var(--a);transform:translateY(-4px) rotate(-2deg);background:rgba(255,255,255,.09)}
+.chip b{color:var(--a);font-weight:500;margin-right:.4rem}
+
+/* ============ JUDGING ============ */
+.judge{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;margin-top:4rem;align-items:stretch}
+.crit-list{display:flex;flex-direction:column}
+.crit{display:grid;grid-template-columns:3.2rem 1fr auto;align-items:center;gap:1rem;padding:1.5rem 0;border-top:1px solid var(--line);text-align:left;position:relative;transition:padding .5s var(--ease),color .3s;color:var(--mut)}
+.crit:last-child{border-bottom:1px solid var(--line)}
+.crit::before{content:'';position:absolute;left:0;bottom:-1px;height:1px;width:var(--w);background:linear-gradient(90deg,var(--a),var(--c));transform:scaleX(0);transform-origin:0 50%;transition:transform .8s var(--ease)}
+.crit.on::before{transform:scaleX(1)}
+.crit .i{font:500 .75rem var(--mono)}
+.crit .n{font:800 clamp(1.5rem,3vw,2.4rem)/1 var(--display);letter-spacing:-.03em}
+.crit .p{font:500 .85rem var(--mono)}
+.crit.on{color:var(--fg);padding-left:1.2rem}
+.crit.on .i,.crit.on .p{color:var(--a)}
+.ring-card{padding:2.4rem;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.2rem;justify-content:center}
+.ring{position:relative;width:min(240px,60vw);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .tr{stroke:var(--line)}
+.ring .pg{stroke:url(#rg);stroke-dasharray:565.5;stroke-dashoffset:565.5;transition:stroke-dashoffset 1.1s var(--ease);filter:drop-shadow(0 0 12px var(--a))}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font:800 3.6rem var(--display);letter-spacing:-.05em}
+.ring-card h4{font:800 1.7rem var(--display);letter-spacing:-.02em}
+.ring-card p{color:var(--mut);max-width:30ch;min-height:4.6em}
+
+/* ============ TIMELINE ============ */
+.tl{position:relative;margin-top:4rem;padding-left:3rem;max-width:820px}
+.tl-line{position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-line i{position:absolute;inset:0;transform-origin:50% 0;transform:scaleY(0);background:linear-gradient(var(--a),var(--c));box-shadow:0 0 14px var(--a)}
+.tl-i{position:relative;padding:0 0 3.4rem;opacity:.3;transition:opacity .6s,transform .8s var(--ease);transform:translateX(-12px)}
+.tl-i.on{opacity:1;transform:none}
+.tl-i::before{content:'';position:absolute;left:-3rem;top:.35rem;width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--line2);transition:.5s var(--ease)}
+.tl-i.on::before{background:var(--a);border-color:var(--a);box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 25%,transparent)}
+.tl-i time{font:500 .75rem var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--a)}
+.tl-i h4{font:800 clamp(1.5rem,3vw,2.2rem)/1.1 var(--display);letter-spacing:-.025em;margin:.5rem 0}
+.tl-i p{color:var(--mut);max-width:50ch}
+
+/* ============ FAQ ============ */
+.faq{margin-top:3.5rem;max-width:900px}
+.qa{border-top:1px solid var(--line)}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.7rem 0;text-align:left;font:700 clamp(1.15rem,2.2vw,1.6rem)/1.2 var(--display);letter-spacing:-.02em;transition:color .3s,padding .5s var(--ease)}
+.q:hover{color:var(--a);padding-left:.6rem}
+.pm{position:relative;flex:0 0 28px;height:28px;border:1px solid var(--line2);border-radius:50%;transition:.5s var(--ease)}
+.pm::before,.pm::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:1.5px;background:currentColor;transform:translate(-50%,-50%);transition:.5s var(--ease)}
+.pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.qa.open .pm{transform:rotate(180deg);background:var(--a);color:#000;border-color:var(--a)}
+.qa.open .pm::after{transform:translate(-50%,-50%) rotate(0)}
+.a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.a>div{overflow:hidden}
+.a p{padding:0 3rem 1.8rem 0;color:var(--mut);max-width:62ch}
+.qa.open .a{grid-template-rows:1fr}
+
+/* ============ REGISTER ============ */
+.reg{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.perks{list-style:none;margin-top:2rem;display:grid;gap:.9rem}
+.perks li{display:flex;gap:1rem;align-items:center;font-size:1.05rem}
+.perks li::before{content:'';flex:0 0 10px;height:10px;border-radius:50%;background:linear-gradient(var(--a),var(--c))}
+.form-card{padding:2.4rem;position:relative;overflow:hidden}
+.form-card::before{content:'';position:absolute;width:320px;height:320px;right:-120px;top:-120px;border-radius:50%;background:radial-gradient(circle,var(--a),transparent 65%);opacity:.25;filter:blur(30px);pointer-events:none}
+form{display:grid;gap:1.4rem;transition:opacity .5s,transform .6s var(--ease)}
+form.gone{opacity:0;transform:translateY(-20px) scale(.97);pointer-events:none}
+.fld{position:relative;display:block}
+.fld input{width:100%;padding:1.5rem 0 .6rem;border-bottom:1px solid var(--line2);font-size:1.1rem;transition:border-color .4s}
+.fld span{position:absolute;left:0;top:1.25rem;color:var(--mut);pointer-events:none;transition:.4s var(--ease);font-size:1rem}
+.fld input:focus+span,.fld input:not(:placeholder-shown)+span{top:0;font:500 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--a)}
+.fld::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--a),var(--c));transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.fld:focus-within::after{transform:scaleX(1)}
+fieldset{border:0;min-width:0}
+legend{font:500 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:.8rem}
+.seg{display:flex;gap:.6rem}
+.seg label,.tools label{position:relative}
+.seg input,.tools input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;border:1px solid var(--line);font:700 1.1rem var(--display);transition:.4s var(--ease)}
+.seg input:checked+span{background:var(--fg);color:#08060f;transform:translateY(-4px) rotate(-3deg)}
+.seg span:hover{border-color:var(--line2)}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem}
+.tools span{display:block;padding:.55rem 1rem;border-radius:99px;border:1px solid var(--line);font-size:.85rem;transition:.4s var(--ease)}
+.tools input:checked+span{background:linear-gradient(90deg,var(--a),var(--c));color:#08060f;border-color:transparent;font-weight:700}
+.tools span:hover{border-color:var(--line2)}
+.err{color:#ff7a8a;font:400 .8rem var(--mono);min-height:1.2em}
+.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.submit{justify-content:center;width:100%;font-size:1rem}
+.success{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1rem;padding:2rem;opacity:0;pointer-events:none;transform:scale(.94);transition:opacity .8s .2s,transform .9s .2s var(--ease)}
+.success.show{opacity:1;pointer-events:auto;transform:none}
+.success svg{width:96px;height:96px}
+.success circle,.success path{fill:none;stroke:url(#rg2);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:300;stroke-dashoffset:300}
+.success.show circle{animation:draw 1s .4s var(--ease) forwards}
+.success.show path{animation:draw .7s 1s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.success h3{font:800 2.4rem/1 var(--display);letter-spacing:-.03em}
+.success p{color:var(--mut)}
+
+/* ============ FOOTER ============ */
+footer{padding:12vh 5vw 4vh;overflow:hidden;border-top:1px solid var(--line);background:linear-gradient(transparent,rgba(6,5,11,.8))}
+.giant{display:block;font:800 clamp(3.5rem,15.5vw,15rem)/.85 var(--display);letter-spacing:-.06em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.3);background:linear-gradient(90deg,var(--a),var(--b),var(--c)) no-repeat;background-size:0% 100%;-webkit-background-clip:text;background-clip:text;transition:background-size 1.1s var(--ease),-webkit-text-stroke-color .6s}
+.giant:hover{background-size:100% 100%;-webkit-text-stroke-color:transparent}
+.foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;margin-top:5vh;font:400 .8rem var(--mono);color:var(--mut)}
+.foot-row nav{display:flex;gap:1.6rem;flex-wrap:wrap}
+.foot-row a:hover{color:var(--a)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1000px){
+  .links{display:none}
+  .hero-mid,.demo,.judge,.reg{grid-template-columns:1fr}
+  .prizes{grid-template-columns:1fr;gap:1.2rem}
+  .pz-wrap:nth-child(2){transform:none;order:-1}
+  .pz,.pz.gold{min-height:360px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .vibes span{display:none}
+  .cd-l{display:none}
+}
+@media (max-width:899px){
+  .h-stick{position:static;height:auto;padding:12vh 0}
+  .h-track{flex-direction:column;width:auto;padding:0 5vw;margin-top:2.5rem}
+  .h-card{flex:none;height:auto;min-height:280px;gap:2rem}
+  .h-bar{display:none}
+}
+@media (max-width:560px){
+  .cd-c{min-width:62px;padding:.6rem .5rem .5rem}.cd-c b{font-size:1.6rem}
+  .nav .btn{display:none}
+  .form-card{padding:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
 </head>
-<body class="antialiased selection:bg-vibe-primary selection:text-black">
 
-    <!-- Noise Overlay -->
-    <div class="noise"></div>
+<body>
 
-    <!-- Custom Cursor -->
-    <div id="cursor-dot"></div>
-    <div id="cursor-ring"></div>
+<!-- LOADER -->
+<div id="loader">
+  <div class="strips"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i></div>
+  <div class="ld-inner">
+    <pre id="ldlog"></pre>
+    <div class="ld-num"><span id="ldn">0</span><small>%</small></div>
+  </div>
+  <div class="ld-bar" id="ldbar"></div>
+</div>
 
-    <!-- Interactive Background Canvas -->
-    <canvas id="vibe-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+<canvas id="gl"></canvas>
+<div class="grain"></div>
+<div class="progress"><i id="pbar"></i></div>
+<div class="cursor-dot" id="cdot"></div><div class="cursor-ring" id="cring"></div>
+<canvas id="confetti"></canvas>
 
-    <!-- Preloader -->
-    <div id="preloader" class="fixed inset-0 z-50 bg-[#030305] flex flex-col items-center justify-center font-mono">
-        <div class="text-xs text-vibe-primary tracking-[0.3em] mb-4 uppercase">Initializing Neural Flow</div>
-        <div class="text-6xl font-syne font-extrabold tracking-tighter mb-6" id="loader-percent">00%</div>
-        <div class="w-64 h-[2px] bg-white/10 overflow-hidden">
-            <div id="loader-bar" class="h-full bg-vibe-primary w-0 transition-all duration-75"></div>
-        </div>
-        <div class="mt-4 text-[10px] text-white/40" id="loader-status">Loading LLM Weights...</div>
+<!-- NAV -->
+<header class="nav" id="nav">
+  <a href="#top" class="logo" data-hover><span class="logo-mark"></span>VIBE<b>OFF</b></a>
+  <nav class="links">
+    <a href="#about">Manifesto</a><a href="#how">The Flow</a><a href="#demo">Live Build</a><a href="#prizes">Prizes</a><a href="#judging">Judging</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="nav-r">
+    <div class="vibes" role="group" aria-label="Change the vibe">
+      <span>vibe</span>
+      <button class="vibe on" data-vibe="neon" title="Neon" style="background:linear-gradient(135deg,#ff2d95,#00e5ff)"></button>
+      <button class="vibe" data-vibe="sunset" title="Sunset" style="background:linear-gradient(135deg,#ff6a3d,#ffc857)"></button>
+      <button class="vibe" data-vibe="matrix" title="Matrix" style="background:linear-gradient(135deg,#00ff9c,#d4ff3a)"></button>
+      <button class="vibe" data-vibe="glacier" title="Glacier" style="background:linear-gradient(135deg,#6ee7ff,#c4b5fd)"></button>
     </div>
+    <a href="#register" class="btn sm magnetic">Register <span class="arr">→</span></a>
+  </div>
+</header>
 
-    <!-- Floating Navigation & Live Vibe Tuner -->
-    <nav class="fixed top-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-6xl glass rounded-full px-6 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-3 interactable">
-            <div class="w-3 h-3 rounded-full bg-vibe-primary animate-ping"></div>
-            <span class="font-syne font-bold text-lg tracking-wider">AETHER<span class="text-vibe-primary">//</span>25</span>
-        </div>
+<main id="top">
 
-        <div class="hidden md:flex items-center gap-8 font-mono text-xs text-white/70">
-            <a href="#manifesto" class="hover:text-vibe-primary transition-colors interactable">01. MANIFESTO</a>
-            <a href="#simulator" class="hover:text-vibe-primary transition-colors interactable">02. PLAYGROUND</a>
-            <a href="#tracks" class="hover:text-vibe-primary transition-colors interactable">03. ARENAS</a>
-            <a href="#bounties" class="hover:text-vibe-primary transition-colors interactable">04. BOUNTIES</a>
-        </div>
-
-        <!-- LIVE VIBE TUNER -->
-        <div class="flex items-center gap-4">
-            <div class="hidden sm:flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-full border border-white/10">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-vibe-primary"></i>
-                <span class="font-mono text-[10px] uppercase tracking-wider text-white/60">Shift Vibe:</span>
-                <input type="range" id="vibe-slider" min="0" max="360" value="265" class="w-20 interactable">
-            </div>
-            <button onclick="toggleModal()" class="interactable relative group overflow-hidden rounded-full px-5 py-2 bg-white text-black font-space font-bold text-xs uppercase tracking-wider transition-transform active:scale-95">
-                <span class="relative z-10 group-hover:text-white transition-colors">Enter Flow</span>
-                <div class="absolute inset-0 bg-vibe-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out"></div>
-            </button>
-        </div>
-    </nav>
-
-    <!-- MAIN CONTENT -->
-    <main class="relative z-10">
-
-        <!-- HERO SECTION -->
-        <section class="min-h-screen flex flex-col justify-center items-center px-4 pt-24 relative">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-vibe-primary/30 text-vibe-primary font-mono text-xs mb-8 hero-anim">
-                <span class="w-2 h-2 rounded-full bg-vibe-primary"></span>
-                GLOBAL AI VIBECODING CHAMPIONSHIP • OCT 24-26
-            </div>
-
-            <h1 class="text-center font-syne font-extrabold text-5xl sm:text-7xl md:text-9xl tracking-tighter leading-[0.88] max-w-6xl mx-auto">
-                <div class="overflow-hidden"><span class="block hero-title">DON'T WRITE</span></div>
-                <div class="overflow-hidden"><span class="block hero-title font-serif italic font-normal gradient-text pr-4">Syntax.</span></div>
-                <div class="overflow-hidden"><span class="block hero-title">CODE THE VIBE.</span></div>
-            </h1>
-
-            <p class="mt-8 text-center font-space text-white/60 max-w-xl text-base sm:text-lg hero-anim">
-                48 hours. Zero boilerplate. Pure intuition. Direct the world's most powerful AI models to hallucinate breathtaking software into existence.
-            </p>
-
-            <div class="mt-10 flex flex-wrap justify-center gap-4 hero-anim">
-                <button onclick="toggleModal()" class="interactable px-8 py-4 rounded-full bg-vibe-primary text-black font-syne font-bold text-sm uppercase tracking-wider hover:shadow-[0_0_40px_hsl(var(--hue),100%,65%)] transition-all duration-300 flex items-center gap-2 group">
-                    Claim Your Terminal
-                    <i data-lucide="arrow-up-right" class="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
-                </button>
-                <a href="#simulator" class="interactable px-8 py-4 rounded-full glass font-mono text-xs uppercase tracking-wider hover:bg-white/10 transition-all flex items-center gap-2">
-                    <i data-lucide="terminal" class="w-4 h-4 text-vibe-primary"></i>
-                    Test Vibe Engine
-                </a>
-            </div>
-
-            <!-- Live Stats Bar -->
-            <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-16 border-t border-white/10 pt-8 font-mono hero-anim">
-                <div>
-                    <div class="text-2xl sm:text-3xl font-bold text-white">$250,000</div>
-                    <div class="text-xs text-white/40 uppercase mt-1">Prize Pool + Compute</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-bold text-vibe-primary" id="token-counter">84,291,004</div>
-                    <div class="text-xs text-white/40 uppercase mt-1">Tokens Burned Today</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-bold text-white">48 HRS</div>
-                    <div class="text-xs text-white/40 uppercase mt-1">Non-Stop Flow State</div>
-                </div>
-                <div>
-                    <div class="text-2xl sm:text-3xl font-bold text-white">0%</div>
-                    <div class="text-xs text-white/40 uppercase mt-1">StackOverflow Allowed</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- INFINITE MARQUEE -->
-        <div class="py-6 border-y border-white/10 bg-black/50 backdrop-blur-md overflow-hidden my-12">
-            <div class="animate-marquee font-mono text-sm uppercase tracking-[0.2em] text-white/50 flex items-center">
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="zap" class="text-vibe-primary w-4 h-4"></i> CURSOR IDE</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="cpu" class="text-vibe-secondary w-4 h-4"></i> CLAUDE 3.7 SONNET</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="sparkles" class="text-vibe-primary w-4 h-4"></i> V0 BY VERCEL</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="wind" class="text-vibe-secondary w-4 h-4"></i> WINDSURF</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="code-2" class="text-vibe-primary w-4 h-4"></i> BOLT.NEW</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="flame" class="text-vibe-secondary w-4 h-4"></i> LOVABLE</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="terminal" class="text-vibe-primary w-4 h-4"></i> REPLIT AGENT</span>
-                <!-- Duplicate for seamless loop -->
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="zap" class="text-vibe-primary w-4 h-4"></i> CURSOR IDE</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="cpu" class="text-vibe-secondary w-4 h-4"></i> CLAUDE 3.7 SONNET</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="sparkles" class="text-vibe-primary w-4 h-4"></i> V0 BY VERCEL</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="wind" class="text-vibe-secondary w-4 h-4"></i> WINDSURF</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="code-2" class="text-vibe-primary w-4 h-4"></i> BOLT.NEW</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="flame" class="text-vibe-secondary w-4 h-4"></i> LOVABLE</span>
-                <span class="mx-8 flex items-center gap-2"><i data-lucide="terminal" class="text-vibe-primary w-4 h-4"></i> REPLIT AGENT</span>
-            </div>
-        </div>
-
-        <!-- THE MANIFESTO (Scroll Reveal) -->
-        <section id="manifesto" class="py-32 px-6 max-w-5xl mx-auto">
-            <div class="font-mono text-xs text-vibe-primary uppercase tracking-widest mb-6 flex items-center gap-2">
-                <span>// 01</span> <span>THE PARADIGM SHIFT</span>
-            </div>
-            <p class="font-space text-3xl sm:text-5xl md:text-6xl font-medium leading-[1.15] tracking-tight text-white/20" id="manifesto-text">
-                Traditional coding is dead. We no longer obsess over semicolons or memory allocation. We are <span class="font-serif italic text-vibe-primary">conductors of latent space.</span> If you can dream the aesthetic, feel the interaction, and articulate the vibe—you can build empires in an afternoon.
-            </p>
-        </section>
-
-        <!-- INTERACTIVE VIBE SIMULATOR -->
-        <section id="simulator" class="py-20 px-4 max-w-6xl mx-auto">
-            <div class="text-center mb-12">
-                <div class="font-mono text-xs text-vibe-primary uppercase tracking-widest mb-2">// 02 LIVE SANDBOX</div>
-                <h2 class="font-syne text-4xl sm:text-5xl font-bold">FEEL THE WORKFLOW</h2>
-            </div>
-
-            <div class="glass rounded-3xl border border-white/10 overflow-hidden shadow-2xl grid md:grid-cols-12 min-h-[480px]">
-                <!-- Left: Prompt Controller -->
-                <div class="md:col-span-5 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-white/10 flex flex-col justify-between bg-black/40">
-                    <div>
-                        <div class="flex items-center gap-2 mb-6">
-                            <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
-                            <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                            <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
-                            <span class="ml-2 font-mono text-xs text-white/40">vibe_composer.sh</span>
-                        </div>
-
-                        <p class="font-mono text-xs text-white/60 mb-4">Inject a prompt below to see how Vibecoding transforms intent into reality:</p>
-
-                        <div class="space-y-3">
-                            <button onclick="runVibe(0)" class="vibe-btn interactable w-full text-left p-4 rounded-xl border border-vibe-primary bg-vibe-primary/10 font-mono text-xs transition-all">
-                                <span class="text-vibe-primary font-bold block mb-1">> Prompt 01: Cyber-Synth</span>
-                                "Make a reactive audio equalizer with neon glassmorphism and floating orbs."
-                            </button>
-                            <button onclick="runVibe(1)" class="vibe-btn interactable w-full text-left p-4 rounded-xl border border-white/10 hover:border-white/30 bg-white/5 font-mono text-xs transition-all">
-                                <span class="text-vibe-secondary font-bold block mb-1">> Prompt 02: Gravity Matrix</span>
-                                "Create a hypnotic brutalist grid that warps space-time on hover."
-                            </button>
-                            <button onclick="runVibe(2)" class="vibe-btn interactable w-full text-left p-4 rounded-xl border border-white/10 hover:border-white/30 bg-white/5 font-mono text-xs transition-all">
-                                <span class="text-pink-400 font-bold block mb-1">> Prompt 03: Zen Liquid</span>
-                                "Code an ethereal breathing meditation portal with organic morphing blobs."
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-white/50">
-                        <span id="sim-status" class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Zero-Shot Compiled</span>
-                        <span>0.42s</span>
-                    </div>
-                </div>
-
-                <!-- Right: Live Render Output -->
-                <div class="md:col-span-7 relative flex items-center justify-center p-8 overflow-hidden bg-gradient-to-br from-black via-[#0a0a12] to-black" id="sim-viewport">
-                    <!-- Dynamic content injected via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- THE ARENAS (3D Tilt Bento Grid) -->
-        <section id="tracks" class="py-32 px-4 max-w-6xl mx-auto">
-            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
-                <div>
-                    <div class="font-mono text-xs text-vibe-primary uppercase tracking-widest mb-2">// 03 COMPETITION TRACKS</div>
-                    <h2 class="font-syne text-4xl sm:text-6xl font-extrabold tracking-tight">CHOOSE YOUR <span class="font-serif italic font-normal gradient-text">Arena.</span></h2>
-                </div>
-                <p class="font-mono text-xs text-white/50 max-w-xs mt-4 md:mt-0">
-                    Judged on aesthetic audacity, prompt elegance, and pure, unfiltered dopamine.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Track 1 (Large) -->
-                <div class="tilt-card md:col-span-2 glass rounded-3xl p-8 sm:p-10 relative overflow-hidden group interactable">
-                    <div class="absolute -right-20 -top-20 w-64 h-64 bg-vibe-primary/20 rounded-full blur-3xl group-hover:bg-vibe-primary/40 transition-all"></div>
-                    <div class="tilt-card-content h-full flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <span class="px-3 py-1 rounded-full bg-vibe-primary/20 text-vibe-primary font-mono text-xs">TRACK 01</span>
-                            <i data-lucide="sparkles" class="w-8 h-8 text-vibe-primary"></i>
-                        </div>
-                        <div class="mt-16">
-                            <h3 class="font-syne text-3xl sm:text-4xl font-bold mb-3">One-Shot God Mode</h3>
-                            <p class="font-space text-white/60 text-sm sm:text-base max-w-lg">
-                                Build a fully functional, mind-bending web app or game using a <strong class="text-white">single master prompt</strong>. Zero manual code edits allowed. We verify your chat logs.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                            <span class="text-white/40">BOUNTY</span>
-                            <span class="text-lg font-bold text-vibe-primary">$75,000</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Track 2 -->
-                <div class="tilt-card glass rounded-3xl p-8 relative overflow-hidden group interactable">
-                    <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-vibe-secondary/20 rounded-full blur-3xl"></div>
-                    <div class="tilt-card-content h-full flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">TRACK 02</span>
-                            <i data-lucide="eye" class="w-8 h-8 text-vibe-secondary"></i>
-                        </div>
-                        <div class="mt-12">
-                            <h3 class="font-syne text-2xl font-bold mb-3">Hyper-Sensory UI</h3>
-                            <p class="font-space text-white/60 text-sm">
-                                Create interfaces that feel illegal to interact with. Shaders, WebGL, spatial audio, and micro-interactions that melt brains.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                            <span class="text-white/40">BOUNTY</span>
-                            <span class="text-lg font-bold text-white">$60,000</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Track 3 -->
-                <div class="tilt-card glass rounded-3xl p-8 relative overflow-hidden group interactable">
-                    <div class="tilt-card-content h-full flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <span class="px-3 py-1 rounded-full bg-white/10 text-white font-mono text-xs">TRACK 03</span>
-                            <i data-lucide="bot" class="w-8 h-8 text-pink-500"></i>
-                        </div>
-                        <div class="mt-12">
-                            <h3 class="font-syne text-2xl font-bold mb-3">Autonomous Swarm</h3>
-                            <p class="font-space text-white/60 text-sm">
-                                Vibe-code an army of AI agents that collaborate, argue, and execute complex real-world workflows autonomously.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                            <span class="text-white/40">BOUNTY</span>
-                            <span class="text-lg font-bold text-white">$65,000</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Track 4 (Large) -->
-                <div class="tilt-card md:col-span-2 glass rounded-3xl p-8 sm:p-10 relative overflow-hidden group interactable">
-                    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-vibe-primary/10 to-vibe-secondary/10 rounded-full blur-3xl"></div>
-                    <div class="tilt-card-content h-full flex flex-col justify-between">
-                        <div class="flex justify-between items-start">
-                            <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-400 font-mono text-xs">WILDCARD</span>
-                            <i data-lucide="flame" class="w-8 h-8 text-pink-400"></i>
-                        </div>
-                        <div class="mt-12">
-                            <h3 class="font-syne text-3xl sm:text-4xl font-bold mb-3">Pure Unhinged Chaos</h3>
-                            <p class="font-space text-white/60 text-sm sm:text-base max-w-lg">
-                                No rules. No utility required. Build the weirdest, funniest, most culturally breaking internet artifact using AI. Make the judges question reality.
-                            </p>
-                        </div>
-                        <div class="mt-8 pt-6 border-t border-white/10 flex items-center justify-between font-mono text-xs">
-                            <span class="text-white/40">BOUNTY + TROPHY</span>
-                            <span class="text-lg font-bold text-pink-400">$50,000 + NVIDIA H100</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- JUDGES / ARCHITECTS -->
-        <section id="bounties" class="py-20 px-4 max-w-6xl mx-auto border-t border-white/10">
-            <div class="text-center mb-16">
-                <div class="font-mono text-xs text-vibe-primary uppercase tracking-widest mb-2">// 04 THE COUNCIL</div>
-                <h2 class="font-syne text-4xl sm:text-5xl font-bold">VIBE ARBITERS</h2>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                <!-- Judge Card 1 -->
-                <div class="glass p-6 rounded-2xl border border-white/5 hover:border-vibe-primary/50 transition-all group interactable">
-                    <div class="w-full h-48 rounded-xl bg-gradient-to-tr from-purple-900/40 to-cyan-500/40 mb-4 overflow-hidden relative flex items-center justify-center">
-                        <i data-lucide="terminal-square" class="w-16 h-16 text-white/30 group-hover:scale-110 group-hover:text-vibe-primary transition-all duration-500"></i>
-                        <div class="absolute bottom-2 right-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-vibe-primary">@karpathy_vibe</div>
-                    </div>
-                    <h4 class="font-syne font-bold text-lg">Andrej K. (AI Sim)</h4>
-                    <p class="font-mono text-xs text-white/50 mt-1">Godfather of Vibecoding</p>
-                </div>
-
-                <!-- Judge Card 2 -->
-                <div class="glass p-6 rounded-2xl border border-white/5 hover:border-vibe-primary/50 transition-all group interactable">
-                    <div class="w-full h-48 rounded-xl bg-gradient-to-tr from-pink-900/40 to-orange-500/40 mb-4 overflow-hidden relative flex items-center justify-center">
-                        <i data-lucide="cpu" class="w-16 h-16 text-white/30 group-hover:scale-110 group-hover:text-pink-400 transition-all duration-500"></i>
-                        <div class="absolute bottom-2 right-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-pink-400">@levels_io</div>
-                    </div>
-                    <h4 class="font-syne font-bold text-lg">Pieter L.</h4>
-                    <p class="font-mono text-xs text-white/50 mt-1">Indie AI Shipper</p>
-                </div>
-
-                <!-- Judge Card 3 -->
-                <div class="glass p-6 rounded-2xl border border-white/5 hover:border-vibe-primary/50 transition-all group interactable">
-                    <div class="w-full h-48 rounded-xl bg-gradient-to-tr from-blue-900/40 to-emerald-500/40 mb-4 overflow-hidden relative flex items-center justify-center">
-                        <i data-lucide="layers" class="w-16 h-16 text-white/30 group-hover:scale-110 group-hover:text-emerald-400 transition-all duration-500"></i>
-                        <div class="absolute bottom-2 right-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-emerald-400">@rauchg_v0</div>
-                    </div>
-                    <h4 class="font-syne font-bold text-lg">Guillermo R.</h4>
-                    <p class="font-mono text-xs text-white/50 mt-1">CEO, Cloud Triangle</p>
-                </div>
-
-                <!-- Judge Card 4 -->
-                <div class="glass p-6 rounded-2xl border border-white/5 hover:border-vibe-primary/50 transition-all group interactable">
-                    <div class="w-full h-48 rounded-xl bg-gradient-to-tr from-indigo-900/40 to-purple-500/40 mb-4 overflow-hidden relative flex items-center justify-center">
-                        <i data-lucide="sparkles" class="w-16 h-16 text-white/30 group-hover:scale-110 group-hover:text-vibe-primary transition-all duration-500"></i>
-                        <div class="absolute bottom-2 right-2 bg-black/60 backdrop-blur px-2 py-0.5 rounded text-[10px] font-mono text-vibe-primary">LLM-as-Judge</div>
-                    </div>
-                    <h4 class="font-syne font-bold text-lg">AETHER-9000</h4>
-                    <p class="font-mono text-xs text-white/50 mt-1">Fine-Tuned Aesthetic AI</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- MASSIVE CTA FOOTER -->
-        <footer class="relative pt-32 pb-12 px-4 border-t border-white/10 overflow-hidden">
-            <div class="max-w-6xl mx-auto text-center relative z-10">
-                <p class="font-mono text-xs text-vibe-primary uppercase tracking-[0.3em] mb-6">READY TO ASCEND?</p>
-                <h2 onclick="toggleModal()" class="interactable font-syne font-extrabold text-6xl sm:text-8xl md:text-[10rem] leading-none tracking-tighter hover:scale-[1.02] transition-transform cursor-pointer glow-text">
-                    JOIN THE FLOW
-                </h2>
-                <div class="mt-12 flex justify-center">
-                    <button onclick="toggleModal()" class="interactable px-10 py-5 rounded-full bg-white text-black font-syne font-bold uppercase tracking-widest text-sm hover:bg-vibe-primary transition-colors">
-                        Register Free (0.00 ETH)
-                    </button>
-                </div>
-
-                <div class="mt-24 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between font-mono text-xs text-white/40 gap-4">
-                    <div>© 2025 AETHER VIBECODING CHAMPIONSHIP. ALL RIGHTS HALLUCINATED.</div>
-                    <div class="flex gap-6">
-                        <a href="#" class="hover:text-white interactable">DISCORD</a>
-                        <a href="#" class="hover:text-white interactable">X / TWITTER</a>
-                        <a href="#" class="hover:text-white interactable">RULES.MD</a>
-                    </div>
-                </div>
-            </div>
-        </footer>
-
-    </main>
-
-    <!-- REGISTRATION MODAL -->
-    <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-        <div class="glass max-w-md w-full rounded-3xl p-8 border border-vibe-primary/40 relative animate-fade-in">
-            <button onclick="toggleModal()" class="interactable absolute top-6 right-6 text-white/50 hover:text-white">
-                <i data-lucide="x" class="w-6 h-6"></i>
-            </button>
-            <div class="font-mono text-xs text-vibe-primary mb-2">// INITIALIZE PARTICIPANT</div>
-            <h3 class="font-syne text-3xl font-bold mb-6">Claim Your Spot</h3>
-            
-            <form onsubmit="handleRegister(event)" class="space-y-4 font-mono text-xs">
-                <div>
-                    <label class="block text-white/60 mb-2">HANDLE / ALIAS</label>
-                    <input type="text" required placeholder="e.g. prompt_wizard_99" class="interactable w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-vibe-primary">
-                </div>
-                <div>
-                    <label class="block text-white/60 mb-2">NEURAL LINK (EMAIL)</label>
-                    <input type="email" required placeholder="you@domain.ai" class="interactable w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-vibe-primary">
-                </div>
-                <div>
-                    <label class="block text-white/60 mb-2">WEAPON OF CHOICE</label>
-                    <select class="interactable w-full bg-black/60 border border-white/15 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-vibe-primary">
-                        <option>Cursor + Claude 3.7 Sonnet</option>
-                        <option>Windsurf IDE</option>
-                        <option>v0 + Bolt.new</option>
-                        <option>Raw ChatGPT Copy-Pasting (Hardcore)</option>
-                    </select>
-                </div>
-                <button type="submit" class="interactable w-full py-4 mt-4 rounded-xl bg-vibe-primary text-black font-syne font-bold text-sm uppercase tracking-wider hover:opacity-90 transition-opacity">
-                    Mint Entry Pass
-                </button>
-            </form>
-        </div>
+<!-- HERO -->
+<section class="hero">
+  <div class="badge rv"><span class="dot"></span> Season 01 — Registration open</div>
+  <h1 class="mega" aria-label="VIBE OFF">
+    <span class="line l1" data-split="VIBE" data-off="0" aria-hidden="true"></span>
+    <span class="line l2" data-split="OFF" data-off="4" aria-hidden="true"></span>
+  </h1>
+  <div class="hero-mid">
+    <div>
+      <p class="sub rv" style="--d:.1s">The <b>AI vibecoding championship.</b> 48 hours, one prompt at a time. No rules about <b>how</b> you vibe — only that you ship something unforgettable.</p>
+      <div class="cta rv" style="--d:.2s">
+        <a href="#register" class="btn magnetic">Enter the arena <span class="arr">→</span></a>
+        <a href="#how" class="btn ghost magnetic">How it works</a>
+      </div>
     </div>
+    <div class="prompt glass rv" style="--d:.3s">
+      <span class="lbl">● example prompt</span>
+      <span id="typed"></span><i class="caret"></i>
+    </div>
+  </div>
+  <div class="hero-foot rv" style="--d:.4s">
+    <div class="cd" id="cd">
+      <div class="cd-c glass"><b data-u="d">00</b><small>days</small></div>
+      <div class="cd-c glass"><b data-u="h">00</b><small>hours</small></div>
+      <div class="cd-c glass"><b data-u="m">00</b><small>min</small></div>
+      <div class="cd-c glass"><b data-u="s">00</b><small>sec</small></div>
+      <span class="cd-l" id="cdl">until kickoff</span>
+    </div>
+    <div class="scroll-hint"><i></i> scroll to explore</div>
+  </div>
+</section>
 
-    <!-- JAVASCRIPT MAGIC -->
-    <script>
-        // Initialize Icons
-        lucide.createIcons();
+<!-- MARQUEE -->
+<div class="mq-wrap" aria-hidden="true">
+  <div class="mq" data-dir="1"><div class="mq-t"></div></div>
+  <div class="mq" data-dir="-1"><div class="mq-t"></div></div>
+</div>
 
-        // 1. PRELOADER SEQUENCE
-        const loaderPercent = document.getElementById('loader-percent');
-        const loaderBar = document.getElementById('loader-bar');
-        const loaderStatus = document.getElementById('loader-status');
-        const statuses = [
-            "Bypassing Syntax Checks...",
-            "Injecting Pure Dopamine...",
-            "Connecting to Latent Space...",
-            "Vibe Check Passed. Welcome."
-        ];
-        
-        let progress = 0;
-        const loadInterval = setInterval(() => {
-            progress += Math.floor(Math.random() * 12) + 4;
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(loadInterval);
-                setTimeout(() => {
-                    gsap.to("#preloader", {
-                        yPercent: -100,
-                        duration: 0.9,
-                        ease: "power4.inOut",
-                        onComplete: initHeroAnimations
-                    });
-                }, 300);
-            }
-            loaderPercent.innerText = progress.toString().padStart(2, '0') + '%';
-            loaderBar.style.width = progress + '%';
-            loaderStatus.innerText = statuses[Math.min(Math.floor(progress / 26), 3)];
-        }, 60);
+<!-- MANIFESTO -->
+<section id="about" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">01 — The Manifesto</span>
+    <p class="manifesto" id="manifesto" style="margin-top:2rem" data-text="Code used to be typed. Now it's *felt.* VIBEOFF is a 48-hour arena where humans and AI co-write the *impossible* — no boilerplate, no gatekeeping, just taste, prompts and pure momentum. Bring an idea. Leave with a *legend.*"></p>
+    <div class="stats rv">
+      <div class="stat"><b data-count="48">0</b><span>Hours on the clock</span></div>
+      <div class="stat"><b data-count="25" data-pre="$" data-suf="K">0</b><span>In prizes</span></div>
+      <div class="stat"><b data-count="1000" data-suf="+">0</b><span>Builders expected</span></div>
+      <div class="stat"><b data-count="0" data-text="∞">0</b><span>Ways to vibe</span></div>
+    </div>
+  </div>
+</section>
 
-        // 2. CUSTOM SMOOTH CURSOR
-        const dot = document.getElementById('cursor-dot');
-        const ring = document.getElementById('cursor-ring');
-        let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-        let ringX = mouseX, ringY = mouseY;
+<!-- HORIZONTAL FLOW -->
+<section id="how" class="hs">
+  <div class="h-stick">
+    <div class="h-head">
+      <span class="eyebrow">02 — The Flow</span>
+      <h2 class="h2">Five steps. <em>Forty-eight hours.</em></h2>
+    </div>
+    <div class="h-track">
+      <article class="h-card glass" style="--k:var(--a)"><span class="gl">⌘</span><div class="num">01</div><div><h3>Drop in</h3><p>Register solo or with a squad of up to four. Pick your AI weapons — any model, any editor, any chaos.</p></div></article>
+      <article class="h-card glass" style="--k:var(--c)"><span class="gl">✦</span><div class="num">02</div><div><h3>Get the theme</h3><p>At kickoff we reveal one cryptic theme. Interpret it however you want. The weirder the better.</p></div></article>
+      <article class="h-card glass" style="--k:var(--b)"><span class="gl">◐</span><div class="num">03</div><div><h3>Prompt & build</h3><p>Steer the machine. Iterate, remix, break it, fix it. Your prompt log becomes part of your submission.</p></div></article>
+      <article class="h-card glass" style="--k:var(--a)"><span class="gl">⚡</span><div class="num">04</div><div><h3>Ship it live</h3><p>Deploy anywhere with a public link. Record a 60-second demo. Submit before the clock hits zero.</p></div></article>
+      <article class="h-card glass" style="--k:var(--c)"><span class="gl">◎</span><div class="num">05</div><div><h3>Get judged</h3><p>Industry judges and the community vote. Winners are crowned live, on stream, in front of everyone.</p></div></article>
+      <article class="h-card glass cta-card" style="--k:var(--a)"><h3>Ready to<br>vibe?</h3><a href="#register" class="btn magnetic">Claim your seat <span class="arr">→</span></a></article>
+    </div>
+    <div class="h-bar"><i id="hbar"></i></div>
+  </div>
+</section>
 
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-            dot.style.left = `${mouseX}px`;
-            dot.style.top = `${mouseY}px`;
-        });
+<!-- LIVE BUILD DEMO -->
+<section id="demo" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">03 — Live Build</span>
+    <h2 class="h2 rv"><span class="mask"><span>Watch a vibe</span></span><span class="mask"><span style="--d:.12s"><em>get built.</em></span></span></h2>
+    <p class="lead rv">A prompt goes in. Code streams out. The result runs live, right here. This is the kind of magic you'll be making.</p>
+    <div class="demo rv">
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>vibe.html</span><em id="dStatus">idle</em></div>
+        <div class="pr-line"><b>›</b><span id="dPrompt"></span></div>
+        <pre id="dCode"></pre>
+      </div>
+      <div class="win" style="display:flex;flex-direction:column">
+        <div class="win-bar"><i></i><i></i><i></i><span>localhost:vibe</span></div>
+        <div class="frame-wrap" style="flex:1"><iframe id="dFrame" title="Live preview" sandbox="allow-scripts"></iframe><div class="gen on" id="dGen">generating…</div></div>
+      </div>
+    </div>
+    <div class="tabs" id="dTabs"></div>
+  </div>
+</section>
 
-        function renderCursor() {
-            ringX += (mouseX - ringX) * 0.15;
-            ringY += (mouseY - ringY) * 0.15;
-            ring.style.left = `${ringX}px`;
-            ring.style.top = `${ringY}px`;
-            requestAnimationFrame(renderCursor);
-        }
-        renderCursor();
+<!-- PRIZES -->
+<section id="prizes" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">04 — The Prizes</span>
+    <h2 class="h2 rv">Glory, <em>cash</em><br>& bragging rights.</h2>
+    <div class="prizes">
+      <div class="pz-wrap rv" style="--d:.1s"><div class="tilt"><div class="pz glass">
+        <div><div class="ord">2</div></div>
+        <div><div class="amt">$7,500</div><ul><li>Premium AI tool credits</li><li>Sponsor swag box</li><li>Featured showcase</li></ul></div>
+      </div></div></div>
+      <div class="pz-wrap rv"><div class="tilt"><div class="pz gold glass">
+        <span class="tag">Champion</span>
+        <div><div class="ord">1</div></div>
+        <div><div class="amt">$15,000</div><ul><li>The VIBEOFF trophy</li><li>1 year of top-tier AI subscriptions</li><li>Mentor session with a judge</li><li>Your project on the hall of vibes</li></ul></div>
+      </div></div></div>
+      <div class="pz-wrap rv" style="--d:.2s"><div class="tilt"><div class="pz glass">
+        <div><div class="ord">3</div></div>
+        <div><div class="amt">$2,500</div><ul><li>Tool credits</li><li>Sponsor swag box</li><li>Community spotlight</li></ul></div>
+      </div></div></div>
+    </div>
+    <div class="chips rv">
+      <span class="chip"><b>+</b>Best Vibes</span><span class="chip"><b>+</b>Most Unhinged</span><span class="chip"><b>+</b>Tiny but Mighty</span><span class="chip"><b>+</b>Crowd Favorite</span><span class="chip"><b>+</b>Best Prompt Craft</span><span class="chip"><b>+</b>Best Use of Sound</span>
+    </div>
+  </div>
+</section>
 
-        // Add hover expansion on interactive elements
-        document.querySelectorAll('.interactable, a, button').forEach(el => {
-            el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
-            el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
-        });
+<!-- JUDGING -->
+<section id="judging" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">05 — Judging</span>
+    <h2 class="h2 rv">How the <em>vibe</em><br>gets scored.</h2>
+    <div class="judge">
+      <div class="crit-list rv" id="crits">
+        <button class="crit on" style="--w:30%" data-w="30" data-t="Vibe" data-d="Does it make you feel something? Mood, motion, taste. The first three seconds decide everything."><span class="i">01</span><span class="n">Vibe</span><span class="p">30%</span></button>
+        <button class="crit" style="--w:25%" data-w="25" data-t="Creativity" data-d="Surprise us. Ideas nobody has prompted before. Weird is a feature."><span class="i">02</span><span class="n">Creativity</span><span class="p">25%</span></button>
+        <button class="crit" style="--w:20%" data-w="20" data-t="Craft" data-d="Polish, performance, tiny details. The AI wrote it — but you directed it."><span class="i">03</span><span class="n">Craft</span><span class="p">20%</span></button>
+        <button class="crit" style="--w:15%" data-w="15" data-t="Prompt Wizardry" data-d="Your prompt log is part of the submission. Elegant steering beats brute force."><span class="i">04</span><span class="n">Prompt Wizardry</span><span class="p">15%</span></button>
+        <button class="crit" style="--w:10%" data-w="10" data-t="Wow Factor" data-d="That moment a judge leans in and says “wait… how did you do that?”"><span class="i">05</span><span class="n">Wow Factor</span><span class="p">10%</span></button>
+      </div>
+      <div class="ring-card glass rv" style="--d:.15s">
+        <div class="ring">
+          <svg viewBox="0 0 200 200"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--c)"/></linearGradient></defs>
+            <circle class="tr" cx="100" cy="100" r="90"/><circle class="pg" id="ringPg" cx="100" cy="100" r="90"/></svg>
+          <div class="val"><span id="ringVal">30</span><small style="font-size:.4em;margin-top:.5em">%</small></div>
+        </div>
+        <h4 id="ringT">Vibe</h4>
+        <p id="ringD">Does it make you feel something?</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-        // 3. LIVE VIBE TUNER (Color & Speed Mutator)
-        const vibeSlider = document.getElementById('vibe-slider');
-        let currentHue = 265;
-        vibeSlider.addEventListener('input', (e) => {
-            currentHue = e.target.value;
-            document.documentElement.style.setProperty('--hue', currentHue);
-            // Speed up marquee slightly as you drag
-            const speed = 1 + (currentHue / 360);
-            document.documentElement.style.setProperty('--vibe-speed', speed);
-        });
+<!-- TIMELINE -->
+<section id="timeline" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">06 — Timeline</span>
+    <h2 class="h2 rv">Mark your <em>calendar.</em></h2>
+    <div class="tl" id="tl">
+      <div class="tl-line"><i id="tlFill"></i></div>
+      <div class="tl-i" data-off="now"><time></time><h4>Registration opens</h4><p>Grab your seat. Teams form in our community channel — find your co-pilot.</p></div>
+      <div class="tl-i" data-off="-2"><time></time><h4>Registration closes</h4><p>Last call. Lock in your team and your tooling.</p></div>
+      <div class="tl-i" data-off="0"><time></time><h4>Kickoff & theme drop</h4><p>Live opening ceremony. The theme is revealed. The 48-hour clock starts.</p></div>
+      <div class="tl-i" data-off="2"><time></time><h4>Submissions lock</h4><p>Public link, demo video and prompt log. Pens down.</p></div>
+      <div class="tl-i" data-off="3"><time></time><h4>Judging & community vote</h4><p>Judges deep-dive every project while the crowd votes for their favorites.</p></div>
+      <div class="tl-i" data-off="6"><time></time><h4>Winners crowned live</h4><p>Finalists demo on stream. Champions are announced. Confetti is mandatory.</p></div>
+    </div>
+  </div>
+</section>
 
-        // 4. INTERACTIVE PARTICLE FLOW CANVAS
-        const canvas = document.getElementById('vibe-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height, particles = [];
+<!-- FAQ -->
+<section id="faq" class="pad">
+  <div class="wrap">
+    <span class="eyebrow rv">07 — FAQ</span>
+    <h2 class="h2 rv">Questions,<br><em>answered.</em></h2>
+    <div class="faq rv" id="faqList">
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>Who can enter?<span class="pm"></span></button><div class="a"><div><p>Anyone, anywhere. Total beginners, senior engineers, designers, students. Enter solo or in a team of up to four.</p></div></div></div>
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>Which AI tools can I use?<span class="pm"></span></button><div class="a"><div><p>All of them. Claude, ChatGPT, Cursor, Copilot, Gemini, v0, Bolt, local models — mix and match. Just tell us your stack in the submission.</p></div></div></div>
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>Do I need to know how to code?<span class="pm"></span></button><div class="a"><div><p>No. Taste, curiosity and good prompting matter more than syntax. Knowing how to code helps you steer, but it's not required.</p></div></div></div>
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>What can I build?<span class="pm"></span></button><div class="a"><div><p>Anything that runs in a browser and interprets the theme: games, tools, art, music toys, experiments. If it has a link, it counts.</p></div></div></div>
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>How much does it cost?<span class="pm"></span></button><div class="a"><div><p>Nothing. Entry is completely free. Some sponsors even hand out API credits to participants.</p></div></div></div>
+      <div class="qa"><button class="q" aria-expanded="false" data-hover>How are projects judged?<span class="pm"></span></button><div class="a"><div><p>A panel of judges scores each project on five weighted criteria (see above), blended with a community vote for the special awards.</p></div></div></div>
+    </div>
+  </div>
+</section>
 
-        function resizeCanvas() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+<!-- REGISTER -->
+<section id="register" class="pad">
+  <div class="wrap reg">
+    <div>
+      <span class="eyebrow rv">08 — Join</span>
+      <h2 class="h2 rv"><span class="mask"><span>Claim your</span></span><span class="mask"><span style="--d:.12s"><em>seat.</em></span></span></h2>
+      <p class="lead rv">Spots are limited so every builder gets support, mentors and a real shot at the stage.</p>
+      <ul class="perks rv"><li>100% free to enter</li><li>$25K in prizes + sponsor credits</li><li>Live mentors & office hours</li><li>A stage for your creation</li></ul>
+    </div>
+    <div class="form-card glass rv" style="--d:.15s">
+      <form id="regForm" novalidate>
+        <label class="fld"><input name="name" placeholder=" " autocomplete="name"><span>Your name or handle</span></label>
+        <label class="fld"><input name="email" type="email" placeholder=" " autocomplete="email"><span>Email address</span></label>
+        <fieldset><legend>Team size</legend><div class="seg">
+          <label><input type="radio" name="team" value="1" checked><span>1</span></label>
+          <label><input type="radio" name="team" value="2"><span>2</span></label>
+          <label><input type="radio" name="team" value="3"><span>3</span></label>
+          <label><input type="radio" name="team" value="4"><span>4</span></label>
+        </div></fieldset>
+        <fieldset><legend>Your weapons of choice</legend><div class="tools">
+          <label><input type="checkbox" name="tool" value="Claude"><span>Claude</span></label>
+          <label><input type="checkbox" name="tool" value="ChatGPT"><span>ChatGPT</span></label>
+          <label><input type="checkbox" name="tool" value="Cursor"><span>Cursor</span></label>
+          <label><input type="checkbox" name="tool" value="Copilot"><span>Copilot</span></label>
+          <label><input type="checkbox" name="tool" value="Gemini"><span>Gemini</span></label>
+          <label><input type="checkbox" name="tool" value="v0"><span>v0</span></label>
+          <label><input type="checkbox" name="tool" value="Other"><span>Other</span></label>
+        </div></fieldset>
+        <p class="err" id="err"></p>
+        <button class="btn submit magnetic" type="submit"><span id="subTxt">Lock me in</span> <span class="arr">→</span></button>
+      </form>
+      <div class="success" id="success">
+        <svg viewBox="0 0 100 100"><defs><linearGradient id="rg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a)"/><stop offset="1" style="stop-color:var(--c)"/></linearGradient></defs><circle cx="50" cy="50" r="44"/><path d="M30 52 L45 66 L71 36"/></svg>
+        <h3>You're in, <span id="sName" style="color:var(--a)">legend</span>.</h3>
+        <p>Check your inbox for the kickoff details.<br>See you in the arena.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.8;
-                this.vy = (Math.random() - 0.5) * 0.8;
-                this.radius = Math.random() * 2 + 0.5;
-            }
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
+</main>
 
-                // Mouse gravity interaction
-                const dx = mouseX - this.x;
-                const dy = mouseY - this.y;
-                const dist = Math.sqrt(dx * dx + dy * dy);
-                if (dist < 180) {
-                    this.x -= dx * 0.015;
-                    this.y -= dy * 0.015;
-                }
+<footer>
+  <a href="#top" class="giant" data-hover>Ship the vibe.</a>
+  <div class="foot-row">
+    <span>© <span id="yr"></span> VIBEOFF — Built with vibes (and a few prompts).</span>
+    <nav><a href="#">Discord</a><a href="#">X / Twitter</a><a href="#">YouTube</a><a href="#">Rules</a><a href="#">Contact</a></nav>
+  </div>
+</footer>
 
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
-            }
-            draw() {
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${currentHue}, 100%, 70%, 0.7)`;
-                ctx.fill();
-            }
-        }
+<script>
+(()=>{
+'use strict';
+/* =========================================================
+   CONFIG — edit these!
+   ========================================================= */
+const EVENT_DATE = null;            // e.g. "2026-03-14T16:00:00" — null = auto 27 days from today
+const NAME_TAG   = 'VIBEOFF';
 
-        for (let i = 0; i < 75; i++) particles.push(new Particle());
+/* ---------- helpers ---------- */
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=matchMedia('(pointer:fine)').matches;
+const root=document.documentElement;
+root.classList.add('lock');
+$('#yr').textContent=new Date().getFullYear();
 
-        function animateCanvas() {
-            ctx.clearRect(0, 0, width, height);
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 130) {
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.strokeStyle = `hsla(${currentHue}, 100%, 65%, ${1 - dist / 130})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(animateCanvas);
-        }
-        animateCanvas();
+/* =========================================================
+   THEMES
+   ========================================================= */
+const THEMES={
+  neon:{a:'#ff2d95',b:'#7c3aed',c:'#00e5ff'},
+  sunset:{a:'#ff6a3d',b:'#ff2e63',c:'#ffc857'},
+  matrix:{a:'#00ff9c',b:'#0b8f5a',c:'#d4ff3a'},
+  glacier:{a:'#6ee7ff',b:'#4f6bff',c:'#c4b5fd'}
+};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let cur=[...hex(THEMES.neon.a),...hex(THEMES.neon.b),...hex(THEMES.neon.c)];
+let tar=[...cur];
+function setTheme(name,e){
+  const t=THEMES[name]; if(!t)return;
+  root.style.setProperty('--a',t.a);root.style.setProperty('--b',t.b);root.style.setProperty('--c',t.c);
+  tar=[...hex(t.a),...hex(t.b),...hex(t.c)];
+  $$('.vibe').forEach(v=>v.classList.toggle('on',v.dataset.vibe===name));
+  if(e){const p=document.createElement('div');p.className='pulse';p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';p.style.borderColor=t.a;document.body.appendChild(p);setTimeout(()=>p.remove(),1300)}
+  try{localStorage.setItem('vibeoff-theme',name)}catch(_){}
+}
+$$('.vibe').forEach(b=>b.addEventListener('click',e=>setTheme(b.dataset.vibe,e)));
+try{const s=localStorage.getItem('vibeoff-theme');if(s&&THEMES[s]){setTheme(s);cur=[...tar]}}catch(_){}
 
-        // 5. GSAP SCROLL & HERO ANIMATIONS
-        gsap.registerPlugin(ScrollTrigger);
+/* =========================================================
+   WEBGL BACKGROUND (domain-warped fbm, mouse-reactive)
+   ========================================================= */
+const cv=$('#gl');
+const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+let U={};
+if(gl){
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  uniform vec2 r;uniform float t;uniform vec2 m;uniform float s;
+  uniform vec3 c1;uniform vec3 c2;uniform vec3 c3;
+  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+  float fbm(vec2 p){float v=0.,a=.5;mat2 R=mat2(.8,-.6,.6,.8);
+    for(int i=0;i<5;i++){v+=a*n(p);p=R*p*2.02+vec2(3.1,1.7);a*=.5;}return v;}
+  void main(){
+    vec2 uv=gl_FragCoord.xy/r;float asp=r.x/r.y;
+    vec2 p=(uv-.5)*vec2(asp,1.)*1.7;p.y+=s*3.;
+    vec2 mp=(m-.5)*vec2(asp,1.)*1.7;mp.y+=s*3.;
+    float tt=t*.07;
+    vec2 q=vec2(fbm(p+tt),fbm(p+vec2(5.2,1.3)-tt));
+    vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+tt*1.5),fbm(p+3.*q+vec2(8.3,2.8)-tt*1.2));
+    float f=fbm(p+3.*w);
+    float d=length(p-mp);f+=.3*exp(-d*d*2.2);
+    vec3 col=mix(c2,c1,smoothstep(.2,.8,f));
+    col=mix(col,c3,smoothstep(.35,1.,length(w))*.55);
+    float I=smoothstep(.28,.95,f);I=I*I*.9+.03;
+    vec3 o=vec3(.024,.02,.043)+col*I*.5;
+    float vg=smoothstep(1.25,.25,length(uv-.5)*1.25);
+    o*=mix(.55,1.,vg);
+    o+=(h(gl_FragCoord.xy+t)-.5)*.014;
+    gl_FragColor=vec4(o,1.);
+  }`;
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+  if(gl.getProgramParameter(pr,gl.LINK_STATUS)){
+    gl.useProgram(pr);
+    const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ['r','t','m','s','c1','c2','c3'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  } else { U=null; }
+}
+function resizeGL(){const k=.55;cv.width=Math.ceil(innerWidth*k);cv.height=Math.ceil(innerHeight*k);if(gl)gl.viewport(0,0,cv.width,cv.height)}
+resizeGL();
+if(!gl||!U){cv.style.background='radial-gradient(circle at 30% 20%,var(--b),transparent 50%),radial-gradient(circle at 80% 70%,var(--a),transparent 45%),var(--bg)'}
 
-        function initHeroAnimations() {
-            gsap.from(".hero-title", {
-                yPercent: 110,
-                duration: 1.1,
-                stagger: 0.15,
-                ease: "power4.out"
-            });
-            gsap.from(".hero-anim", {
-                opacity: 0,
-                y: 30,
-                duration: 1,
-                stagger: 0.15,
-                delay: 0.4,
-                ease: "power3.out"
-            });
-        }
+/* =========================================================
+   POINTER / CURSOR / MAGNETIC
+   ========================================================= */
+let mx=innerWidth/2,my=innerHeight/2,smx=.5,smy=.5,rx=mx,ry=my;
+const dot=$('#cdot'),ring=$('#cring');
+if(fine){root.classList.add('has-cursor')}
+const HOV='a,button,[data-hover],label,.tab,.crit,.chip,.tilt';
+addEventListener('pointermove',e=>{
+  mx=e.clientX;my=e.clientY;
+  dot.style.transform=`translate(${mx}px,${my}px)`;
+},{passive:true});
+document.addEventListener('pointerover',e=>{ring.classList.toggle('hov',!!e.target.closest(HOV)&&!e.target.closest('input'))});
+addEventListener('pointerdown',()=>ring.classList.add('down'));
+addEventListener('pointerup',()=>ring.classList.remove('down'));
 
-        // Manifesto Text Lit-Up on Scroll
-        gsap.to("#manifesto-text", {
-            color: "#ffffff",
-            scrollTrigger: {
-                trigger: "#manifesto",
-                start: "top 70%",
-                end: "bottom 50%",
-                scrub: 1
-            }
-        });
+$$('.magnetic').forEach(el=>{
+  el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left-r.width/2)*.35,y=(e.clientY-r.top-r.height/2)*.5;
+    el.style.transform=`translate(${x}px,${y}px)`;
+  });
+  el.addEventListener('pointerleave',()=>{el.style.transform=''});
+});
 
-        // 6. 3D TILT EFFECT FOR BENTO CARDS
-        document.querySelectorAll('.tilt-card').forEach(card => {
-            card.addEventListener('mousemove', e => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                const centerX = rect.width / 2;
-                const centerY = rect.height / 2;
-                const rotateX = ((y - centerY) / centerY) * -7;
-                const rotateY = ((x - centerX) / centerX) * 7;
-                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-            });
-            card.addEventListener('mouseleave', () => {
-                card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg)`;
-            });
-        });
+/* tilt cards */
+$$('.tilt').forEach(el=>{
+  el.addEventListener('pointermove',e=>{
+    const r=el.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    el.classList.add('move');
+    el.style.setProperty('--ry',((px-.5)*16)+'deg');
+    el.style.setProperty('--rx',((.5-py)*14)+'deg');
+    el.style.setProperty('--mx',(px*100)+'%');
+    el.style.setProperty('--my',(py*100)+'%');
+  });
+  el.addEventListener('pointerleave',()=>{el.classList.remove('move');el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')});
+});
 
-        // 7. LIVE SANDBOX PLAYGROUND LOGIC
-        const viewport = document.getElementById('sim-viewport');
-        const simStatus = document.getElementById('sim-status');
-        const buttons = document.querySelectorAll('.vibe-btn');
+/* =========================================================
+   TEXT SPLITTING
+   ========================================================= */
+$$('[data-split]').forEach(el=>{
+  const off=+el.dataset.off||0;
+  el.innerHTML=[...el.dataset.split].map((c,i)=>`<span class="ch" style="--i:${i+off}"><span class="chi">${c}</span></span>`).join('');
+});
+const letters=$$('.ch').map(el=>({el,inner:el.firstChild,p:0}));
 
-        const templates = [
-            // Template 0: Cyber-Synth Equalizer
-            `<div class="flex flex-col items-center justify-center w-full h-full">
-                <div class="flex items-end gap-2 h-40 mb-6">
-                    ${Array.from({length: 16}).map((_, i) => 
-                        `<div class="w-3 rounded-t-full bg-gradient-to-t from-vibe-primary to-cyan-400 animate-pulse" 
-                              style="height: ${Math.floor(Math.random()*80 + 20)}%; animation-duration: ${0.4 + (i%4)*0.2}s"></div>`
-                    ).join('')}
-                </div>
-                <div class="glass px-6 py-3 rounded-full font-mono text-xs text-white/80 border border-vibe-primary/40 shadow-[0_0_30px_hsla(var(--hue),100%,65%,0.3)]">
-                    🎵 SYNTH_WAVE_GENERATOR.JSX ACTIVE
-                </div>
-            </div>`,
+// manifesto words
+const mf=$('#manifesto');
+mf.innerHTML=mf.dataset.text.split(' ').map(w=>{
+  const hl=w.startsWith('*')||w.endsWith('*');
+  return `<span class="w${hl?' hl':''}">${w.replace(/\*/g,'')}</span>`;
+}).join(' ');
+const words=$$('.w',mf);
 
-            // Template 1: Gravity Matrix
-            `<div class="grid grid-cols-6 gap-3 p-4">
-                ${Array.from({length: 24}).map(() => 
-                    `<div class="w-12 h-12 rounded-xl border border-white/20 bg-white/5 hover:bg-vibe-primary hover:scale-125 hover:rotate-45 transition-all duration-300 flex items-center justify-center font-mono text-[10px] text-white/40 hover:text-black font-bold">
-                        AI
-                    </div>`
-                ).join('')}
-            </div>`,
+/* =========================================================
+   MARQUEE
+   ========================================================= */
+const MQ=['No rules','✦','Only vibes','✦','Prompt. Ship. Repeat.','✦','48 hours','✦','Humans × Machines','✦'];
+const rows=$$('.mq').map((el,i)=>{
+  const t=$('.mq-t',el);
+  const g=MQ.concat(MQ).map((w,j)=>w==='✦'?`<span class="s">✦</span>`:`<span class="${(j/2|0)%2?'o':''}">${w}</span>`).join('');
+  t.innerHTML=`<div class="mq-g">${g}</div><div class="mq-g">${g}</div>`;
+  return {el,t,dir:+el.dataset.dir,x:0,w:0,base:.7+i*.25};
+});
+function measureMQ(){rows.forEach(r=>{r.w=r.t.firstChild.offsetWidth;if(r.dir<0&&r.x===0)r.x=-r.w/2})}
 
-            // Template 2: Zen Liquid Portal
-            `<div class="relative flex items-center justify-center">
-                <div class="w-48 h-48 rounded-full bg-gradient-to-r from-vibe-primary via-pink-500 to-cyan-400 blur-xl animate-spin" style="animation-duration: 6s;"></div>
-                <div class="w-40 h-40 rounded-full bg-black absolute flex flex-col items-center justify-center text-center p-4 border border-white/10">
-                    <span class="font-serif italic text-2xl gradient-text">Breathe</span>
-                    <span class="font-mono text-[10px] text-white/40 mt-1">FLOW STATE: 100%</span>
-                </div>
-            </div>`
-        ];
+/* =========================================================
+   HORIZONTAL SCROLL
+   ========================================================= */
+const hs=$('#how'),hTrack=$('.h-track',hs),hBar=$('#hbar');
+let hMax=0;
+function measureHS(){
+  if(innerWidth<900){hs.style.height='';hTrack.style.transform='';hMax=0;return}
+  hMax=Math.max(0,hTrack.offsetWidth-innerWidth);
+  hs.style.height=(hMax+innerHeight)+'px';
+}
 
-        function runVibe(index) {
-            buttons.forEach((btn, i) => {
-                if (i === index) {
-                    btn.classList.add('border-vibe-primary', 'bg-vibe-primary/10');
-                    btn.classList.remove('border-white/10', 'bg-white/5');
-                } else {
-                    btn.classList.remove('border-vibe-primary', 'bg-vibe-primary/10');
-                    btn.classList.add('border-white/10', 'bg-white/5');
-                }
-            });
+/* =========================================================
+   TIMELINE DATES + COUNTDOWN
+   ========================================================= */
+const now0=Date.now();
+const START=EVENT_DATE?new Date(EVENT_DATE):new Date(new Date(now0+27*864e5).setHours(16,0,0,0));
+$$('.tl-i').forEach(el=>{
+  const o=el.dataset.off;
+  const d=o==='now'?new Date():new Date(START.getTime()+(+o)*864e5);
+  el.querySelector('time').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+(o==='0'?' · '+START.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
+});
+const cdEls={d:$('[data-u=d]'),h:$('[data-u=h]'),m:$('[data-u=m]'),s:$('[data-u=s]')};
+function updCD(){
+  let diff=START-Date.now();
+  if(diff<0){diff=0;$('#cdl').textContent='the arena is open'}
+  const v={d:Math.floor(diff/864e5),h:Math.floor(diff/36e5)%24,m:Math.floor(diff/6e4)%60,s:Math.floor(diff/1e3)%60};
+  for(const k in v){
+    const t=String(v[k]).padStart(2,'0');
+    if(cdEls[k].textContent!==t){cdEls[k].textContent=t;cdEls[k].classList.remove('tick');void cdEls[k].offsetWidth;cdEls[k].classList.add('tick')}
+  }
+}
+updCD();setInterval(updCD,1000);
 
-            simStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-yellow-400 animate-ping"></span> Hallucinating UI...`;
-            viewport.style.opacity = '0.2';
+/* =========================================================
+   MASTER TICK
+   ========================================================= */
+const nav=$('#nav'),pbar=$('#pbar'),tl=$('#tl'),tlFill=$('#tlFill'),tlItems=$$('.tl-i');
+let lastY=scrollY,vel=0,t0=performance.now();
+function tick(){
+  const y=scrollY,vh=innerHeight,docH=document.documentElement.scrollHeight-vh;
+  vel=lerp(vel,y-lastY,.12);lastY=y;
 
-            setTimeout(() => {
-                viewport.innerHTML = templates[index];
-                viewport.style.opacity = '1';
-                simStatus.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span> Zero-Shot Compiled`;
-            }, 250);
-        }
-        // Load first vibe by default
-        runVibe(0);
+  // nav
+  nav.classList.toggle('solid',y>40);
+  nav.classList.toggle('hide',y>300&&vel>2&&!root.classList.contains('lock'));
+  if(vel<-1.5)nav.classList.remove('hide');
+  pbar.style.transform=`scaleX(${docH>0?y/docH:0})`;
 
-        // 8. LIVE TOKEN COUNTER TICKER
-        const tokenEl = document.getElementById('token-counter');
-        let tokens = 84291004;
-        setInterval(() => {
-            tokens += Math.floor(Math.random() * 1450) + 200;
-            tokenEl.innerText = tokens.toLocaleString();
-        }, 120);
+  // cursor ring
+  rx=lerp(rx,mx,.16);ry=lerp(ry,my,.16);
+  if(fine)ring.style.transform=`translate(${rx}px,${ry}px)`;
 
-        // 9. MODAL LOGIC
-        const modal = document.getElementById('modal');
-        function toggleModal() {
-            modal.classList.toggle('hidden');
-            modal.classList.toggle('flex');
-        }
-        function handleRegister(e) {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            btn.innerText = "WELCOME TO THE AETHER ✓";
-            btn.classList.replace('bg-vibe-primary', 'bg-green-400');
-            setTimeout(() => {
-                toggleModal();
-                btn.innerText = "Mint Entry Pass";
-                btn.classList.replace('bg-green-400', 'bg-vibe-primary');
-                e.target.reset();
-            }, 1200);
-        }
-    </script>
+  // theme lerp + shader
+  for(let i=0;i<9;i++)cur[i]=lerp(cur[i],tar[i],.045);
+  smx=lerp(smx,mx/innerWidth,.05);smy=lerp(smy,1-my/innerHeight,.05);
+  if(gl&&U){
+    gl.uniform2f(U.r,cv.width,cv.height);
+    gl.uniform1f(U.t,(performance.now()-t0)/1000);
+    gl.uniform2f(U.m,smx,smy);
+    gl.uniform1f(U.s,docH>0?y/docH:0);
+    gl.uniform3f(U.c1,cur[0],cur[1],cur[2]);
+    gl.uniform3f(U.c2,cur[3],cur[4],cur[5]);
+    gl.uniform3f(U.c3,cur[6],cur[7],cur[8]);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+
+  // hero letters
+  if(y<vh*1.1&&document.body.classList.contains('ready')){
+    for(const L of letters){
+      const r=L.el.getBoundingClientRect();
+      const cx=r.left+r.width/2,cy=r.top+r.height/2;
+      const dx=mx-cx,dy=my-cy,d=Math.hypot(dx,dy);
+      const target=fine?clamp(1-d/320):0;
+      L.p=lerp(L.p,target,.12);
+      L.el.style.setProperty('--p',L.p.toFixed(3));
+      L.inner.style.transform=`translate(${dx*.07*L.p}px,${dy*.07*L.p}px) scale(${1+.16*L.p}) rotate(${dx*.012*L.p}deg)`;
+    }
+  }
+
+  // marquee
+  const sk=clamp(-vel*.12,-7,7);
+  for(const r of rows){
+    if(!r.w)continue;
+    r.x-=r.dir*(r.base+Math.abs(vel)*.5);
+    if(r.x<=-r.w)r.x+=r.w;if(r.x>0)r.x-=r.w;
+    r.t.style.transform=`translate3d(${r.x}px,0,0)`;
+    r.el.style.transform=`skewX(${sk*r.dir}deg)`;
+  }
+
+  // manifesto word reveal
+  {const r=mf.getBoundingClientRect();
+   const p=clamp((vh*.85-r.top)/(r.height+vh*.4));
+   const n=words.length;
+   for(let i=0;i<n;i++){const k=clamp((p*(n+7)-i)/7);words[i].style.opacity=(.12+.88*k).toFixed(3)}}
+
+  // horizontal
+  if(hMax>0){
+    const r=hs.getBoundingClientRect();
+    const p=clamp(-r.top/hMax);
+    hTrack.style.transform=`translate3d(${-p*hMax}px,0,0)`;
+    hBar.style.transform=`scaleX(${p})`;
+  }
+
+  // timeline
+  {const r=tl.getBoundingClientRect();
+   tlFill.style.transform=`scaleY(${clamp((vh*.65-r.top)/r.height)})`;
+   tlItems.forEach(el=>el.classList.toggle('on',el.getBoundingClientRect().top<vh*.7))}
+
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   REVEAL + COUNTERS (start after loader)
+   ========================================================= */
+function initObservers(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(el=>io.observe(el));
+  const co=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting)return;co.unobserve(e.target);
+    const el=e.target,end=+el.dataset.count,pre=el.dataset.pre||'',suf=el.dataset.suf||'';
+    if(el.dataset.text){el.textContent=el.dataset.text;return}
+    const s=performance.now(),dur=1800;
+    (function f(n){const p=clamp((n-s)/dur),v=Math.round(end*(1-Math.pow(1-p,4)));
+      el.textContent=pre+v.toLocaleString()+suf;if(p<1)requestAnimationFrame(f)})(s);
+  }),{threshold:.6});
+  $$('[data-count]').forEach(el=>co.observe(el));
+  const dobs=new IntersectionObserver(es=>{if(es[0].isIntersecting){dobs.disconnect();playDemo(0)}},{threshold:.25});
+  dobs.observe($('#demo .demo'));
+}
+
+/* =========================================================
+   HERO TYPING PROMPTS
+   ========================================================= */
+async function heroType(){
+  const P=['a landing page that feels like a warm hug','a game where gravity is a slider','turn my music taste into a 3D galaxy','a to-do app that roasts me when I procrastinate','make it weirder. now make it beautiful.'];
+  const el=$('#typed');let i=0;
+  while(true){
+    const s=P[i++%P.length];
+    for(let c=1;c<=s.length;c++){el.textContent=s.slice(0,c);await sleep(34+Math.random()*30)}
+    await sleep(1800);
+    for(let c=s.length;c>=0;c--){el.textContent=s.slice(0,c);await sleep(14)}
+    await sleep(350);
+  }
+}
+
+/* =========================================================
+   LIVE BUILD DEMO
+   ========================================================= */
+const demos=[
+{name:'Aurora Orb',prompt:'a slow, dreamy aurora orb that breathes',code:
+`<style>
+body{margin:0;height:100vh;display:grid;place-items:center;background:#07060d;overflow:hidden}
+.orb{width:45vmin;height:45vmin;border-radius:50%;
+background:conic-gradient(#ff2d95,#7c3aed,#00e5ff,#ff2d95);
+filter:blur(22px);animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{50%{transform:rotate(180deg) scale(1.3)}to{transform:rotate(360deg)}}
+</style>
+<div class="orb"></div>`},
+{name:'Hyperspace',prompt:'hyperspace starfield — feels like leaving earth',code:
+`<canvas id="c"></canvas>
+<style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+c.width=innerWidth;c.height=innerHeight;
+const S=Array.from({length:220},()=>[Math.random()*2-1,Math.random()*2-1,Math.random()]);
+(function f(){
+x.fillStyle='rgba(0,0,0,.25)';x.fillRect(0,0,c.width,c.height);
+for(const s of S){s[2]-=.006;if(s[2]<=0)s[2]=1;
+x.fillStyle='#fff';
+x.fillRect(c.width/2+s[0]/s[2]*c.width/2,c.height/2+s[1]/s[2]*c.height/2,2,2)}
+requestAnimationFrame(f)})()
+<\/script>`},
+{name:'Equalizer',prompt:'neon audio equalizer, hypnotic, no sound needed',code:
+`<style>
+body{margin:0;background:#080810}
+.eq{height:100vh;display:flex;gap:8px;align-items:center;justify-content:center}
+i{width:12px;height:70%;border-radius:9px;background:linear-gradient(#00e5ff,#ff2d95);animation:bar 1s ease-in-out infinite alternate}
+@keyframes bar{to{transform:scaleY(.08)}}
+</style>
+<div class="eq"></div>
+<script>
+const e=document.querySelector('.eq');
+for(let n=0;n<18;n++)
+e.innerHTML+='<i style="animation-delay:-'+n*.13+'s"></i>'
+<\/script>`}
+];
+const dTabs=$('#dTabs'),dPrompt=$('#dPrompt'),dCode=$('#dCode'),dFrame=$('#dFrame'),dGen=$('#dGen'),dStatus=$('#dStatus');
+demos.forEach((d,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=`0${i+1} · ${d.name}`;b.addEventListener('click',()=>playDemo(i));dTabs.appendChild(b)});
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const hl=c=>esc(c).replace(/(&lt;\/?[a-z][a-z0-9]*)|(&gt;)|("[^"\n]*"|'[^'\n]*')|(\b(?:const|let|for|if|new|function|return|of)\b|@keyframes)|(#[0-9a-fA-F]{3,8}\b)|(\b\d+\.?\d*)/g,
+  (m,t,g,s,k,hx,n)=>t||g?`<span class="t">${m}</span>`:s||hx?`<span class="s">${m}</span>`:k?`<span class="k">${m}</span>`:`<span class="n">${m}</span>`);
+function setStatus(t,c=''){dStatus.textContent=t;dStatus.className=c}
+let dTok=0;
+async function playDemo(i){
+  const my=++dTok,d=demos[i];
+  $$('.tab',dTabs).forEach((b,j)=>b.classList.toggle('on',j===i));
+  dPrompt.textContent='';dCode.innerHTML='';dFrame.removeAttribute('srcdoc');dGen.classList.add('on');setStatus('listening');
+  for(const ch of d.prompt){if(my!==dTok)return;dPrompt.textContent+=ch;await sleep(26)}
+  setStatus('generating','gen');await sleep(550);
+  let n=0;
+  while(n<d.code.length){
+    if(my!==dTok)return;
+    n=Math.min(d.code.length,n+5);
+    dCode.innerHTML=hl(d.code.slice(0,n))+'<i class="caret"></i>';
+    dCode.scrollTop=dCode.scrollHeight;await sleep(16);
+  }
+  dFrame.srcdoc=d.code;dGen.classList.remove('on');setStatus('live','live');
+  await sleep(7000);
+  if(my===dTok)playDemo((i+1)%demos.length);
+}
+
+/* =========================================================
+   JUDGING RING
+   ========================================================= */
+const ringPg=$('#ringPg'),ringVal=$('#ringVal'),ringT=$('#ringT'),ringD=$('#ringD');
+let shownVal=0;
+function selectCrit(el){
+  $$('.crit').forEach(c=>c.classList.toggle('on',c===el));
+  const w=+el.dataset.w;
+  ringPg.style.strokeDashoffset=565.5*(1-w/100*1.8>0?1-w/100*1.8:0.02);   // visually scaled so 30% feels substantial
+  ringT.textContent=el.dataset.t;ringD.textContent=el.dataset.d;
+  const from=shownVal,s=performance.now();shownVal=w;
+  (function f(n){const p=clamp((n-s)/700);ringVal.textContent=Math.round(lerp(from,w,1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(s);
+}
+$$('.crit').forEach(c=>{c.addEventListener('pointerenter',()=>selectCrit(c));c.addEventListener('click',()=>selectCrit(c));c.addEventListener('focus',()=>selectCrit(c))});
+shownVal=30;setTimeout(()=>selectCrit($('.crit.on')),600);
+
+/* =========================================================
+   FAQ
+   ========================================================= */
+$$('.qa').forEach(qa=>{
+  const q=$('.q',qa);
+  q.addEventListener('click',()=>{
+    const open=!qa.classList.contains('open');
+    $$('.qa').forEach(o=>{o.classList.remove('open');$('.q',o).setAttribute('aria-expanded','false')});
+    if(open){qa.classList.add('open');q.setAttribute('aria-expanded','true')}
+  });
+});
+
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+const cf=$('#confetti'),cx=cf.getContext('2d');
+let parts=[],cfRun=false;
+function sizeCF(){cf.width=innerWidth;cf.height=innerHeight}sizeCF();
+function confetti(x,y){
+  const cs=getComputedStyle(root);
+  const cols=[cs.getPropertyValue('--a'),cs.getPropertyValue('--b'),cs.getPropertyValue('--c'),'#ffffff'];
+  for(let i=0;i<190;i++){
+    const a=Math.random()*Math.PI*2,sp=6+Math.random()*13;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-7,w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%4],life:1});
+  }
+  if(!cfRun){cfRun=true;(function f(){
+    cx.clearRect(0,0,cf.width,cf.height);
+    parts=parts.filter(p=>p.life>0&&p.y<cf.height+40);
+    for(const p of parts){
+      p.vy+=.35;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.006;
+      cx.save();cx.globalAlpha=clamp(p.life*2);cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    }
+    if(parts.length)requestAnimationFrame(f);else{cfRun=false;cx.clearRect(0,0,cf.width,cf.height)}
+  })()}
+}
+
+/* =========================================================
+   FORM
+   ========================================================= */
+const form=$('#regForm'),err=$('#err'),subTxt=$('#subTxt');
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=form.name.value.trim(),email=form.email.value.trim();
+  const bad=msg=>{err.textContent=msg;form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake')};
+  if(!name)return bad('› tell us what to call you');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return bad('› that email looks off');
+  err.textContent='';subTxt.textContent='Locking in…';
+  const data={name,email,team:form.team.value,tools:$$('[name=tool]:checked',form).map(i=>i.value)};
+  // TODO: send `data` to your backend / form service here, e.g. fetch('/api/register',{method:'POST',body:JSON.stringify(data)})
+  console.log('Registration:',data);
+  await sleep(1000);
+  form.classList.add('gone');
+  $('#sName').textContent=name.split(' ')[0];
+  $('#success').classList.add('show');
+  const r=$('.form-card').getBoundingClientRect();
+  confetti(r.left+r.width/2,r.top+r.height/2);
+  setTimeout(()=>confetti(r.left+r.width*.2,r.top+r.height*.6),250);
+  setTimeout(()=>confetti(r.left+r.width*.8,r.top+r.height*.6),450);
+});
+
+/* =========================================================
+   RESIZE
+   ========================================================= */
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{resizeGL();sizeCF();measureMQ();measureHS()},120)});
+
+/* =========================================================
+   BOOT SEQUENCE
+   ========================================================= */
+async function boot(){
+  const log=$('#ldlog'),num=$('#ldn'),bar=$('#ldbar');
+  const L=['initialising vibe engine','loading 4,096 prompts','calibrating taste','warming up the gradients','summoning the arena','ready.'];
+  const dur=reduce?300:2600,s=performance.now();let li=0;
+  await new Promise(res=>{
+    (function f(n){
+      const p=clamp((n-s)/dur),e=1-Math.pow(1-p,2.2);
+      num.textContent=Math.floor(e*100);bar.style.width=(e*100)+'%';
+      while(li<L.length&&p>=li/L.length){log.innerHTML+=`<b>›</b> ${L[li++]}\n`}
+      if(p<1)requestAnimationFrame(f);else{num.textContent=100;res()}
+    })(s);
+  });
+  await sleep(250);
+  $('#loader').classList.add('out');
+  await sleep(500);
+  root.classList.remove('lock');
+  document.body.classList.add('ready');
+  initObservers();
+  heroType();
+  await sleep(1300);
+  $('#loader').remove();
+}
+
+measureMQ();measureHS();
+document.fonts&&document.fonts.ready.then(()=>{measureMQ();measureHS()});
+addEventListener('load',()=>{measureMQ();measureHS()});
+requestAnimationFrame(tick);
+boot();
+console.log('%c'+NAME_TAG+' ✦ built with vibes','background:#ff2d95;color:#000;padding:6px 12px;font-weight:700;border-radius:4px');
+})();
+</script>
 </body>
 </html>
+```
+
+## What's in it
+
+**Experience**
+- **Boot sequence**: a terminal-style loader counts up to 100%, then five vertical strips peel away to reveal the site.
+- **Live WebGL background**: a domain-warped noise shader flows continuously, follows your cursor, and shifts as you scroll.
+- **Vibe switcher** (top right): four palettes (Neon, Sunset, Matrix, Glacier). The shader, CSS colors, and gradients all blend smoothly, with a ripple at the click point. The choice is remembered.
+- **Hero**: giant `VIBE / OFF` letters react to your cursor with a glow, a lean, and an outline-to-fill effect. A prompt box types example prompts, and there is a live countdown with ticking digits.
+- **Scroll-velocity marquee**: the strips speed up and skew as you scroll faster.
+- **Manifesto**: the text lights up word by word as you scroll, with animated stat counters below it.
+- **Pinned horizontal "Flow" section**: vertical scroll drives a sideways journey through the five steps. It stacks vertically on mobile.
+- **Live build demo**: a prompt types itself, syntax-highlighted code streams in, and then **the code actually runs** in a sandboxed preview. Three demos auto-cycle, and you can click the tabs to switch.
+- **Prizes**: 3D tilt cards with a holographic shine that follows the cursor.
+- **Judging**: an interactive scoring ring that animates per criterion.
+- **Timeline**: a glowing progress line draws as you scroll, and the dates are auto-computed.
+- **Smooth FAQ accordion, floating-label form, and a success state** with an animated checkmark and confetti.
+- **Polish**: custom blend-mode cursor, magnetic buttons, film grain, scroll progress bar, auto-hiding nav, reduced-motion support, and mobile responsiveness.
+
+## Make it yours
+- Edit `EVENT_DATE` at the top of the script, for example `"2026-03-14T16:00:00"`. If you leave it `null`, the countdown auto-sets to 27 days from today.
+- Replace the placeholder text, prize amounts, and stats with your real details.
+- The form logs to the console. Hook it to your backend at the `TODO` comment, or to a service like Formspree.
+- To rename "VIBEOFF", search and replace it. The hero letters come from the `data-split` attributes.
+
+I can also add a leaderboard, a submission gallery, a judges section, or a sponsors wall. Tell me the real name and details, plus any colors or brand direction.
